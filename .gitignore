@@ -1,0 +1,9 @@
+# Local temporary files
+.gemini/
+.tempmediaStorage/
+*.webp
+*.png
+*.txt
+*.log
+.DS_Store
+Thumbs.db

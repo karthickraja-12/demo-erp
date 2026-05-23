@@ -1,0 +1,1530 @@
+< !DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>ServeFlow ERP — Service Business</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"><script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script><style>:root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --surface2: #f0efe9;
+    --border: rgba(0, 0, 0, 0.09);
+    --border2: rgba(0, 0, 0, 0.15);
+    --text: #1a1917;
+    --text2: #6b6a66;
+    --text3: #9e9d99;
+    --green: #1a9e6e;
+    --green-bg: #e2f5ed;
+    --green-text: #0d6647;
+    --amber: #b87318;
+    --amber-bg: #faeedd;
+    --amber-text: #7a4a08;
+    --red: #c93535;
+    --red-bg: #fbeaea;
+    --red-text: #8b2020;
+    --blue: #1a5faa;
+    --blue-bg: #e5f0fb;
+    --blue-text: #0d3f78;
+    --purple: #5b4ab8;
+    --purple-bg: #eeedf8;
+    --purple-text: #3b2e8a;
+    --nav-w: 210px;
+    --hdr-h: 54px;
+    --radius: 8px;
+    --radius-lg: 12px;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    height: 100vh;
+    overflow: hidden;
+}
+
+a {
+    color: var(--blue);
+    text-decoration: none;
+}
+
+/* Layout */
+#shell {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+#hdr {
+    height: var(--hdr-h);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+#hdr .logo {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+}
+
+#hdr .logo em {
+    color: var(--green);
+    font-style: normal;
+}
+
+#hdr .tagline {
+    font-size: 12px;
+    color: var(--text3);
+    margin-left: 2px;
+}
+
+#hdr .hdr-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.hdr-pill {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--text2);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 3px 10px;
+}
+
+.hdr-pill .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+}
+
+.hdr-pill .dot.green {
+    background: var(--green);
+}
+
+.hdr-pill .dot.red {
+    background: var(--red);
+}
+
+.hdr-pill .dot.amber {
+    background: var(--amber);
+}
+
+#body {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+}
+
+/* Nav */
+#nav {
+    width: var(--nav-w);
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    flex-shrink: 0;
+}
+
+.nav-section {
+    padding: 14px 12px 4px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 12px;
+    margin: 1px 8px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text2);
+    transition: background .15s, color .15s;
+    position: relative;
+}
+
+.nav-item:hover {
+    background: var(--surface2);
+    color: var(--text);
+}
+
+.nav-item.active {
+    background: var(--surface2);
+    color: var(--text);
+    font-weight: 500;
+}
+
+.nav-item .icon {
+    font-size: 15px;
+    width: 18px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.nav-item .count {
+    margin-left: auto;
+    background: var(--red);
+    color: #fff;
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 99px;
+    font-weight: 600;
+}
+
+.nav-item .count.amber {
+    background: var(--amber);
+}
+
+.nav-bottom {
+    margin-top: auto;
+    padding: 12px;
+    border-top: 1px solid var(--border);
+}
+
+.nav-biz {
+    font-size: 12px;
+}
+
+.nav-biz .name {
+    font-weight: 500;
+    color: var(--text);
+}
+
+.nav-biz .gstin {
+    color: var(--text3);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    margin-top: 1px;
+}
+
+/* Main */
+#main {
+    flex: 1;
+    overflow-y: auto;
+    padding: 22px 24px;
+    background: var(--bg);
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+.page-header {
+    margin-bottom: 18px;
+}
+
+.page-header h1 {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+}
+
+.page-header p {
+    font-size: 13px;
+    color: var(--text2);
+    margin-top: 2px;
+}
+
+/* Metric grid */
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.metric {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+}
+
+.metric .m-label {
+    font-size: 11px;
+    color: var(--text3);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    margin-bottom: 6px;
+}
+
+.metric .m-val {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+}
+
+.metric .m-delta {
+    font-size: 12px;
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.m-delta.up {
+    color: var(--green);
+}
+
+.m-delta.down {
+    color: var(--red);
+}
+
+.m-delta.neutral {
+    color: var(--text3);
+}
+
+/* Cards */
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    margin-bottom: 14px;
+}
+
+.card-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text2);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.card-title .icon {
+    font-size: 14px;
+}
+
+.grid-2 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 14px;
+}
+
+.grid-3 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+}
+
+/* Tables */
+.table-wrap {
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    margin-bottom: 14px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+thead th {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+}
+
+tbody td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    vertical-align: middle;
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+tbody tr:hover td {
+    background: var(--surface2);
+}
+
+td .mono {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text2);
+}
+
+/* Badges */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 99px;
+    white-space: nowrap;
+}
+
+.badge.green {
+    background: var(--green-bg);
+    color: var(--green-text);
+}
+
+.badge.amber {
+    background: var(--amber-bg);
+    color: var(--amber-text);
+}
+
+.badge.red {
+    background: var(--red-bg);
+    color: var(--red-text);
+}
+
+.badge.blue {
+    background: var(--blue-bg);
+    color: var(--blue-text);
+}
+
+.badge.purple {
+    background: var(--purple-bg);
+    color: var(--purple-text);
+}
+
+.badge.gray {
+    background: var(--surface2);
+    color: var(--text2);
+}
+
+/* Buttons */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 14px;
+    height: 34px;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    background: var(--surface);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    transition: background .15s;
+}
+
+.btn:hover {
+    background: var(--surface2);
+}
+
+.btn.primary {
+    background: var(--green);
+    color: #fff;
+    border-color: var(--green);
+}
+
+.btn.primary:hover {
+    background: #0d7a53;
+    border-color: #0d7a53;
+}
+
+.btn.danger {
+    background: var(--red-bg);
+    color: var(--red-text);
+    border-color: #f0a0a0;
+}
+
+.btn.danger:hover {
+    background: #f5c8c8;
+}
+
+.btn.info {
+    background: var(--blue-bg);
+    color: var(--blue-text);
+    border-color: #b0ccee;
+}
+
+.btn.info:hover {
+    background: #cfe0f5;
+}
+
+.btn.sm {
+    height: 28px;
+    padding: 0 10px;
+    font-size: 12px;
+}
+
+/* Toolbar */
+.toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+}
+
+.toolbar input,
+.toolbar select {
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    font-size: 13px;
+    background: var(--surface);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+}
+
+.toolbar input {
+    flex: 1;
+    min-width: 140px;
+}
+
+.toolbar input:focus,
+.toolbar select:focus {
+    outline: none;
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(26, 158, 110, .1);
+}
+
+/* Tabs */
+.tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+}
+
+.tab-btn {
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text2);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: color .15s;
+}
+
+.tab-btn:hover {
+    color: var(--text);
+}
+
+.tab-btn.active {
+    color: var(--green);
+    border-bottom-color: var(--green);
+}
+
+.tab-pane {
+    display: none;
+}
+
+.tab-pane.active {
+    display: block;
+}
+
+/* Form elements */
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.form-grid.col3 {
+    grid-template-columns: 1fr 1fr 1fr;
+}
+
+.field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+    margin-bottom: 4px;
+}
+
+.field input,
+.field select,
+.field textarea {
+    width: 100%;
+    padding: 7px 11px;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    font-size: 13px;
+    background: var(--surface);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    transition: border-color .15s;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+    outline: none;
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(26, 158, 110, .1);
+}
+
+.field textarea {
+    resize: vertical;
+    min-height: 72px;
+}
+
+/* Bar charts (custom) */
+.bar-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 12px;
+}
+
+.bar-row .name {
+    width: 90px;
+    color: var(--text2);
+    flex-shrink: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.bar-track {
+    flex: 1;
+    height: 8px;
+    background: var(--surface2);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: var(--green);
+    transition: width .5s ease;
+}
+
+.bar-val {
+    width: 55px;
+    text-align: right;
+    color: var(--text2);
+    flex-shrink: 0;
+}
+
+/* Divider */
+.sep {
+    border-top: 1px solid var(--border);
+    margin: 12px 0;
+}
+
+/* Invoice row */
+.inv-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    padding: 4px 0;
+}
+
+.inv-row.subtotal {
+    color: var(--text2);
+}
+
+.inv-row.gst-line {
+    color: var(--text2);
+}
+
+.inv-row.total-line {
+    font-weight: 600;
+    font-size: 15px;
+    border-top: 1px solid var(--border);
+    margin-top: 6px;
+    padding-top: 8px;
+}
+
+/* Reminder items */
+.rem-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 13px 15px;
+    margin-bottom: 9px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface);
+}
+
+.rem-card.overdue {
+    border-color: #f5b8b8;
+    background: #fffafa;
+}
+
+.rem-card.due-today {
+    border-color: #f5d48c;
+    background: #fffdf4;
+}
+
+.rem-card.upcoming {
+    background: var(--surface2);
+}
+
+.rem-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.rem-icon.red {
+    background: var(--red-bg);
+    color: var(--red);
+}
+
+.rem-icon.amber {
+    background: var(--amber-bg);
+    color: var(--amber);
+}
+
+.rem-icon.blue {
+    background: var(--blue-bg);
+    color: var(--blue);
+}
+
+.rem-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.rem-info .cname {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.rem-info .cdetail {
+    font-size: 12px;
+    color: var(--text2);
+    margin-top: 1px;
+}
+
+.rem-info .camount {
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 2px;
+}
+
+.rem-info .camount.red {
+    color: var(--red);
+}
+
+.rem-info .camount.amber {
+    color: var(--amber);
+}
+
+.rem-info .camount.blue {
+    color: var(--blue);
+}
+
+.rem-actions {
+    display: flex;
+    gap: 7px;
+    flex-shrink: 0;
+}
+
+/* GST scorecard */
+.score-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px;
+}
+
+.score-item .score-num {
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+    margin-bottom: 4px;
+}
+
+.score-bar {
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 3px;
+    overflow: hidden;
+    margin: 6px 0 4px;
+}
+
+.score-fill {
+    height: 100%;
+    border-radius: 3px;
+}
+
+/* Insight cards */
+.insight-item {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 13px 14px;
+    margin-bottom: 9px;
+    display: flex;
+    gap: 12px;
+}
+
+.insight-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+}
+
+.insight-icon.red {
+    background: var(--red-bg);
+    color: var(--red);
+}
+
+.insight-icon.amber {
+    background: var(--amber-bg);
+    color: var(--amber);
+}
+
+.insight-icon.green {
+    background: var(--green-bg);
+    color: var(--green);
+}
+
+.insight-icon.blue {
+    background: var(--blue-bg);
+    color: var(--blue);
+}
+
+.insight-body .i-title {
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 3px;
+}
+
+.insight-body .i-desc {
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.6;
+}
+
+.insight-body .i-action {
+    font-size: 12px;
+    color: var(--green);
+    font-weight: 500;
+    margin-top: 5px;
+}
+
+/* Priority list */
+.priority-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+
+.priority-row:last-child {
+    border-bottom: none;
+}
+
+.pnum {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--surface2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text2);
+    flex-shrink: 0;
+}
+
+.ptxt {
+    flex: 1;
+}
+
+/* Line items (invoice) */
+.line-items-hdr {
+    display: grid;
+    grid-template-columns: 2fr 60px 90px 70px 80px 30px;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    margin-bottom: 6px;
+}
+
+.line-item-row {
+    display: grid;
+    grid-template-columns: 2fr 60px 90px 70px 80px 30px;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 7px;
+}
+
+.line-item-row input {
+    width: 100%;
+    padding: 6px 9px;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--surface);
+    color: var(--text);
+}
+
+.line-item-row input:focus {
+    outline: none;
+    border-color: var(--green);
+}
+
+.line-amt {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    text-align: right;
+}
+
+.rm-btn {
+    width: 26px;
+    height: 26px;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    background: var(--surface);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: var(--text2);
+}
+
+.rm-btn:hover {
+    background: var(--red-bg);
+    color: var(--red);
+    border-color: #f0a0a0;
+}
+
+/* GST summary box */
+.gst-box {
+    background: var(--surface2);
+    border-radius: var(--radius);
+    padding: 13px 15px;
+    margin-top: 10px;
+}
+
+.gst-row-item {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    padding: 3px 0;
+    color: var(--text2);
+}
+
+.gst-row-item.total {
+    font-weight: 600;
+    color: var(--text);
+    font-size: 14px;
+    border-top: 1px solid var(--border);
+    margin-top: 6px;
+    padding-top: 7px;
+}
+
+/* Invoice preview */
+.inv-preview {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 22px 24px;
+    background: var(--surface);
+    font-size: 13px;
+}
+
+.inv-preview-head {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+
+.inv-co {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+}
+
+.inv-addr {
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.8;
+    margin-top: 3px;
+}
+
+.inv-label {
+    font-size: 12px;
+    color: var(--text3);
+    margin-bottom: 4px;
+    font-weight: 500;
+}
+
+.inv-badge {
+    display: inline-block;
+    background: var(--green);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+/* Alerts box */
+.alert-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: var(--radius);
+    margin-bottom: 6px;
+    font-size: 13px;
+}
+
+.alert-item.alert-red {
+    background: var(--red-bg);
+    color: var(--red-text);
+}
+
+.alert-item.alert-amber {
+    background: var(--amber-bg);
+    color: var(--amber-text);
+}
+
+.alert-item.alert-blue {
+    background: var(--blue-bg);
+    color: var(--blue-text);
+}
+
+.alert-item.alert-green {
+    background: var(--green-bg);
+    color: var(--green-text);
+}
+
+/* Toast */
+#toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #1a1917;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 10px 16px;
+    border-radius: var(--radius);
+    opacity: 0;
+    transition: opacity .25s;
+    pointer-events: none;
+    z-index: 1000;
+    max-width: 320px;
+}
+
+/* Modal */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .25);
+    z-index: 500;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-overlay.open {
+    display: flex;
+}
+
+.modal {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    padding: 22px 24px;
+    width: 460px;
+    max-width: 95vw;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, .12);
+}
+
+.modal h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+/* Dashboard chart */
+.chart-container {
+    position: relative;
+    width: 100%;
+}
+
+/* GSTR table sub-colors */
+.gstr-total {
+    font-weight: 600;
+    background: var(--surface2) !important;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--border2);
+    border-radius: 3px;
+}
+
+</style></head><body><div id="shell">< !-- HEADER --><header id="hdr"><div class="logo"><em>●</em>ServeFlow ERP</div><span class="tagline">Service Business Management</span><div class="hdr-right"><div class="hdr-pill"><div class="dot green"></div>Drive synced</div><div class="hdr-pill"><div class="dot red"></div>6 reminders due</div><div class="hdr-pill"><div class="dot amber"></div>GSTR-1 in 8 days</div></div></header><div id="body">< !-- NAV --><nav id="nav"><div class="nav-section">Overview</div><div class="nav-item active" onclick="goPage('dashboard',this)"><span class="icon">⊞</span>Dashboard </div><div class="nav-section">Finance</div><div class="nav-item" onclick="goPage('gst',this)"><span class="icon">◻</span>GST Invoicing </div><div class="nav-item" onclick="goPage('reminders',this)"><span class="icon">◷</span>Payment Reminders <span class="count">6</span></div><div class="nav-item" onclick="goPage('expenses',this)"><span class="icon">◈</span>Expenses </div><div class="nav-section">Operations</div><div class="nav-item" onclick="goPage('customers',this)"><span class="icon">◉</span>Customers </div><div class="nav-item" onclick="goPage('inventory',this)"><span class="icon">◫</span>Inventory </div><div class="nav-item" onclick="goPage('purchases',this)"><span class="icon">◎</span>Purchases </div><div class="nav-section">Analytics</div><div class="nav-item" onclick="goPage('reports',this)"><span class="icon">◑</span>Reports & Analysis </div><div class="nav-bottom"><div class="nav-biz"><div class="name">ServeFlow Solutions</div><div class="gstin">GSTIN: 33AABCS1234Z1Z5</div></div></div></nav>< !-- MAIN --><main id="main">< !-- ═══ DASHBOARD ═══ --><div class="page active" id="page-dashboard"><div class="page-header"><h1>Dashboard</h1><p>May 2026 — Service business overview</p></div><div class="metrics"><div class="metric"><div class="m-label">Revenue (May)</div><div class="m-val">₹2.40L</div><div class="m-delta up">↑ 12% vs April</div></div><div class="metric"><div class="m-label">GST collected</div><div class="m-val">₹43.2K</div><div class="m-delta neutral">18% avg rate</div></div><div class="metric"><div class="m-label">Outstanding</div><div class="m-val">₹52K</div><div class="m-delta down">6 invoices</div></div><div class="metric"><div class="m-label">Net profit</div><div class="m-val">₹1.78L</div><div class="m-delta up">74.2% margin</div></div><div class="metric"><div class="m-label">Active customers</div><div class="m-val">48</div><div class="m-delta up">+3 this month</div></div><div class="metric"><div class="m-label">ITC claimable</div><div class="m-val">₹8.4K</div><div class="m-delta neutral">Input tax credit</div></div></div><div class="grid-2"><div class="card"><div class="card-title"><span class="icon">◑</span>Revenue by service</div><div class="bar-row"><span class="name">Consulting</span><div class="bar-track"><div class="bar-fill" style="width:85%"></div></div><span class="bar-val">₹1.02L</span></div><div class="bar-row"><span class="name">Maintenance</span><div class="bar-track"><div class="bar-fill" style="width:60%"></div></div><span class="bar-val">₹72K</span></div><div class="bar-row"><span class="name">Training</span><div class="bar-track"><div class="bar-fill" style="width:45%"></div></div><span class="bar-val">₹54K</span></div><div class="bar-row"><span class="name">Support</span><div class="bar-track"><div class="bar-fill" style="width:30%"></div></div><span class="bar-val">₹36K</span></div><div class="bar-row"><span class="name">Other</span><div class="bar-track"><div class="bar-fill" style="width:12%"></div></div><span class="bar-val">₹14K</span></div></div><div class="card"><div class="card-title"><span class="icon">◻</span>GST summary (May)</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px"><div style="background:var(--surface2);border-radius:var(--radius);padding:10px 12px"><div style="font-size:11px;color:var(--text3);margin-bottom:4px">CGST collected</div><div style="font-size:18px;font-weight:600">₹21.6K</div></div><div style="background:var(--surface2);border-radius:var(--radius);padding:10px 12px"><div style="font-size:11px;color:var(--text3);margin-bottom:4px">SGST collected</div><div style="font-size:18px;font-weight:600">₹21.6K</div></div><div style="background:var(--green-bg);border-radius:var(--radius);padding:10px 12px"><div style="font-size:11px;color:var(--green-text);margin-bottom:4px">ITC available</div><div style="font-size:18px;font-weight:600;color:var(--green)">₹8.4K</div></div><div style="background:var(--red-bg);border-radius:var(--radius);padding:10px 12px"><div style="font-size:11px;color:var(--red-text);margin-bottom:4px">Net payable</div><div style="font-size:18px;font-weight:600;color:var(--red)">₹34.8K</div></div></div></div></div><div class="card"><div class="card-title"><span class="icon">◷</span>Alerts & actions needed</div><div class="alert-item alert-red">⚠ 3 invoices overdue — Kavitha Textiles (₹18, 500),
+Laksmi Exports (₹22, 500),
+Priya Hospitals (₹11, 000)</div><div class="alert-item alert-amber">⊡ GSTR-1 due in 8 days (25 May) — reconcile 6 invoices and add missing HSN codes</div><div class="alert-item alert-amber">⊡ 2 inventory items below minimum stock — Printer cartridges,
+A4 paper</div><div class="alert-item alert-blue">ℹ PO-112 payment due today — OfficePoint ₹11,
+000</div><div class="alert-item alert-green">✓ 3 upcoming reminder emails scheduled for auto-send</div></div></div>< !-- ═══ GST INVOICING ═══ --><div class="page" id="page-gst"><div class="page-header"><h1>GST Invoicing</h1><p>Create GSTIN-compliant tax invoices with automatic GST calculation</p></div><div class="tabs"><div class="tab-btn active" onclick="switchTab('gst','create',this)">Create invoice</div><div class="tab-btn" onclick="switchTab('gst','list',this)">Invoice list</div><div class="tab-btn" onclick="switchTab('gst','gstr',this)">GSTR returns</div></div>< !-- Create invoice tab --><div class="tab-pane active" id="gst-tab-create"><div class="grid-2" style="margin-bottom:14px"><div><div class="card" style="margin-bottom:14px"><div class="card-title"><span class="icon">◈</span>Your business</div><div style="font-size:14px;font-weight:600;margin-bottom:4px">ServeFlow Solutions</div><div style="font-size:12px;color:var(--text2);line-height:1.8">GSTIN: <span style="font-family:'DM Mono',monospace">33AABCS1234Z1Z5</span><br>12,
+Anna Salai,
+Chennai — 600 002<br>Tamil Nadu,
+India<br>Ph: 044-2222-3333 | serveflow@example.com </div></div><div class="card"><div class="card-title"><span class="icon">◉</span>Bill to (customer)</div><div class="form-grid"><div class="field"><label>Customer name *</label><input id="cust-name" placeholder="Company / person name" oninput="calcGST()"></div><div class="field"><label>GSTIN (if registered)</label><input id="cust-gstin" placeholder="29AABCS5555Z1Z8" oninput="calcGST()" style="font-family:'DM Mono',monospace;font-size:12px"></div></div><div class="form-grid"><div class="field"><label>State / Supply type</label><select id="cust-state" onchange="calcGST()"><option value="intra">Tamil Nadu (intra-state → CGST+SGST)</option><option value="inter">Other state (inter-state → IGST)</option></select></div><div class="field"><label>Place of supply</label><input id="pos" placeholder="Chennai, Tamil Nadu"></div></div><div class="form-grid"><div class="field" style="grid-column:1/-1"><label>Billing address</label><textarea id="cust-addr" placeholder="Street, City, State, PIN" rows="2"></textarea></div></div></div></div><div class="card"><div class="card-title"><span class="icon">◻</span>Invoice details</div><div class="form-grid"><div class="field"><label>Invoice number</label><input id="inv-no" value="INV-2029" style="font-family:'DM Mono',monospace"></div><div class="field"><label>Invoice date</label><input type="date" id="inv-date" value="2026-05-17"></div></div><div class="form-grid"><div class="field"><label>Due date</label><input type="date" id="due-date"></div><div class="field"><label>HSN / SAC code</label><input id="hsn" placeholder="9983" oninput="calcGST()" style="font-family:'DM Mono',monospace"></div></div><div class="form-grid"><div class="field"><label>GST rate</label><select id="gst-rate" onchange="calcGST()"><option value="0">0% — Exempt</option><option value="5">5% GST</option><option value="12">12% GST</option><option value="18" selected>18% GST</option><option value="28">28% GST</option></select></div><div class="field"><label>Payment terms</label><select id="pay-terms"><option>Due on receipt</option><option>Net 15</option><option selected>Net 30</option><option>Net 45</option><option>Net 60</option></select></div></div><div class="sep"></div><div style="font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px">Line items</div><div class="line-items-hdr"><span>Description</span><span>Qty</span><span>Rate (₹)</span><span>Disc %</span><span style="text-align:right">Amount</span><span></span></div><div id="line-items"></div><button class="btn sm" style="margin-top:6px" onclick="addLine()">+Add line</button><div class="gst-box" id="gst-summary"><div class="gst-row-item"><span>Subtotal</span><span id="s-sub">₹0</span></div><div class="gst-row-item" id="cgst-row"><span>CGST (9%)</span><span id="s-cgst">₹0</span></div><div class="gst-row-item" id="sgst-row"><span>SGST (9%)</span><span id="s-sgst">₹0</span></div><div class="gst-row-item" id="igst-row" style="display:none"><span>IGST (18%)</span><span id="s-igst">₹0</span></div><div class="gst-row-item" id="disc-row" style="display:none"><span>Total discount</span><span id="s-disc" style="color:var(--green)"></span></div><div class="gst-row-item total"><span>Total payable</span><span id="s-total">₹0</span></div></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn primary" onclick="createInvoice()">✓ Create &amp;
+save invoice</button><button class="btn info" onclick="previewInvoice()">⊡ Preview</button></div></div></div>< !-- Preview box --><div id="preview-wrap" style="display:none"><div style="font-size:13px;font-weight:500;color:var(--text2);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between">Invoice preview <button class="btn sm" onclick="document.getElementById('preview-wrap').style.display='none'">✕ Close</button></div><div class="inv-preview" id="preview-content"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn primary" onclick="createInvoice()">✓ Confirm &amp;
+save to Drive</button><button class="btn" onclick="window.print()">⊡ Print / PDF</button></div></div></div>< !-- Invoice list tab --><div class="tab-pane" id="gst-tab-list"><div class="toolbar"><input placeholder="Search invoices…" oninput="filterTable('inv-list-body',this.value)"><select style="height:34px;font-size:13px;padding:0 10px"><option>All status</option><option>Paid</option><option>Pending</option><option>Overdue</option></select></div><div class="table-wrap"><table><thead><tr><th>Invoice #</th><th>Customer</th><th>Service / SAC</th><th>Taxable</th><th>GST</th><th>Total</th><th>Due date</th><th>Status</th></tr></thead><tbody id="inv-list-body"><tr><td class="mono">INV-2028</td><td>SunTech Solutions</td><td>Consulting / 9983</td><td>₹20,
+339</td><td>₹3,
+661 (18%)</td><td><strong>₹24,
+000</strong></td><td>20 May</td><td><span class="badge green">Paid</span></td></tr><tr><td class="mono">INV-2027</td><td>Ravi Industries</td><td>Maintenance / 9985</td><td>₹12,
+288</td><td>₹2,
+212 (18%)</td><td><strong>₹14,
+500</strong></td><td>18 May</td><td><span class="badge amber">Pending</span></td></tr><tr><td class="mono">INV-2026</td><td>Metro Builders</td><td>Training / 9992</td><td>₹7,
+627</td><td>₹1,
+373 (18%)</td><td><strong>₹9,
+000</strong></td><td>15 May</td><td><span class="badge green">Paid</span></td></tr><tr><td class="mono">INV-2025</td><td>Priya Hospitals</td><td>Support / 9985</td><td>₹9,
+322</td><td>₹1,
+678 (18%)</td><td><strong>₹11,
+000</strong></td><td>10 May</td><td><span class="badge amber">Pending</span></td></tr><tr><td class="mono">INV-2024</td><td>Kavitha Textiles</td><td>Consulting / 9983</td><td>₹15,
+678</td><td>₹2,
+822 (18%)</td><td><strong>₹18,
+500</strong></td><td>5 May</td><td><span class="badge red">Overdue</span></td></tr><tr><td class="mono">INV-2023</td><td>SunTech Solutions</td><td>Maintenance / 9985</td><td>₹27,
+119</td><td>₹4,
+881 (18%)</td><td><strong>₹32,
+000</strong></td><td>1 May</td><td><span class="badge green">Paid</span></td></tr></tbody></table></div></div>< !-- GSTR tab --><div class="tab-pane" id="gst-tab-gstr"><div class="metrics"><div class="metric"><div class="m-label">GSTR-1 due</div><div class="m-val">25 May</div><div class="m-delta down">8 days left</div></div><div class="metric"><div class="m-label">GSTR-3B due</div><div class="m-val">20 Jun</div><div class="m-delta neutral">34 days left</div></div><div class="metric"><div class="m-label">ITC claimable</div><div class="m-val">₹8,
+400</div><div class="m-delta up">Available</div></div><div class="metric"><div class="m-label">Net GST payable</div><div class="m-val">₹34,
+800</div><div class="m-delta down">After ITC</div></div></div><div class="card"><div class="card-title"><span class="icon">◻</span>GSTR-1 — outward supplies (May 2026)</div><div class="table-wrap" style="margin-bottom:0;border:none;border-radius:0"><table><thead><tr><th>HSN/SAC</th><th>Description</th><th>Invoices</th><th>Taxable value</th><th>Rate</th><th>CGST</th><th>SGST</th><th>IGST</th><th>Total tax</th></tr></thead><tbody><tr><td class="mono">9983</td><td>IT consulting services</td><td>2</td><td>₹86,
+441</td><td>18%</td><td>₹7,
+780</td><td>₹7,
+780</td><td>—</td><td>₹15,
+559</td></tr><tr><td class="mono">9985</td><td>Maintenance &amp;
+support</td><td>3</td><td>₹61,
+017</td><td>18%</td><td>₹5,
+492</td><td>₹5,
+492</td><td>—</td><td>₹10,
+983</td></tr><tr><td class="mono">9992</td><td>Training services</td><td>1</td><td>₹45,
+763</td><td>12%</td><td>₹2,
+746</td><td>₹2,
+746</td><td>—</td><td>₹5,
+492</td></tr><tr class="gstr-total"><td colspan="3"><strong>Total</strong></td><td><strong>₹1,
+93,
+221</strong></td><td>—</td><td><strong>₹16,
+018</strong></td><td><strong>₹16,
+018</strong></td><td>—</td><td><strong>₹32,
+034</strong></td></tr></tbody></table></div><div style="display:flex;gap:8px;margin-top:14px"><button class="btn primary" onclick="toast('GSTR-1 exported to Google Drive ✓')">Export to Drive</button><button class="btn" onclick="toast('GSTR-3B summary ready ✓')">Prepare GSTR-3B</button></div></div></div></div>< !-- ═══ PAYMENT REMINDERS ═══ --><div class="page" id="page-reminders"><div class="page-header"><h1>Payment Reminders</h1><p>Automated follow-ups for overdue and upcoming payments</p></div><div class="tabs"><div class="tab-btn active" onclick="switchTab('rem','queue',this)">Reminder queue</div><div class="tab-btn" onclick="switchTab('rem','settings',this)">Automation settings</div><div class="tab-btn" onclick="switchTab('rem','history',this)">Sent history</div></div><div class="tab-pane active" id="rem-tab-queue"><div class="metrics"><div class="metric"><div class="m-label">Overdue</div><div class="m-val" style="color:var(--red)">3</div><div class="m-delta down">Action needed</div></div><div class="metric"><div class="m-label">Due today</div><div class="m-val" style="color:var(--amber)">1</div><div class="m-delta down">Send now</div></div><div class="metric"><div class="m-label">Upcoming (7d)</div><div class="m-val" style="color:var(--blue)">2</div><div class="m-delta neutral">Scheduled</div></div><div class="metric"><div class="m-label">Auto-sent (May)</div><div class="m-val">11</div><div class="m-delta up">On time</div></div></div><div class="rem-card overdue"><div class="rem-icon red">⚠</div><div class="rem-info"><div class="cname">Kavitha Textiles — INV-2024</div><div class="cdetail">Due: 5 May 2026 · <strong>12 days overdue</strong>· 2nd reminder</div><div class="camount red">₹18,
+500 outstanding</div></div><div class="rem-actions"><button class="btn danger sm" onclick="sendReminder('Kavitha Textiles')">Send now</button><button class="btn sm" onclick="markPaid('Kavitha Textiles')">Mark paid</button></div></div><div class="rem-card overdue"><div class="rem-icon red">⚠</div><div class="rem-info"><div class="cname">Laksmi Exports — INV-2021</div><div class="cdetail">Due: 1 May 2026 · <strong>16 days overdue</strong>· 3rd reminder (final notice)</div><div class="camount red">₹22,
+500 outstanding</div></div><div class="rem-actions"><button class="btn danger sm" onclick="sendReminder('Laksmi Exports')">Final notice</button><button class="btn sm" onclick="markPaid('Laksmi Exports')">Mark paid</button></div></div><div class="rem-card overdue"><div class="rem-icon red">⚠</div><div class="rem-info"><div class="cname">Priya Hospitals — INV-2025</div><div class="cdetail">Due: 10 May 2026 · <strong>7 days overdue</strong>· 1st reminder</div><div class="camount red">₹11,
+000 outstanding</div></div><div class="rem-actions"><button class="btn danger sm" onclick="sendReminder('Priya Hospitals')">Send now</button><button class="btn sm" onclick="markPaid('Priya Hospitals')">Mark paid</button></div></div><div class="rem-card due-today"><div class="rem-icon amber">◷</div><div class="rem-info"><div class="cname">Ravi Industries — INV-2027</div><div class="cdetail">Due: Today (17 May 2026) · Gentle reminder</div><div class="camount amber">₹14,
+500 outstanding</div></div><div class="rem-actions"><button class="btn sm" style="background:var(--amber-bg);color:var(--amber-text);border-color:#f0c870" onclick="sendReminder('Ravi Industries')">Send</button><button class="btn sm" onclick="markPaid('Ravi Industries')">Mark paid</button></div></div><div class="rem-card upcoming"><div class="rem-icon blue">◷</div><div class="rem-info"><div class="cname">SunTech Solutions — INV-2029</div><div class="cdetail">Due: 25 May 2026 · Scheduled reminder in 5 days</div><div class="camount blue">₹28,
+000</div></div><div class="rem-actions"><button class="btn sm" onclick="toast('Rescheduled to 22 May ✓')">Reschedule</button></div></div><div class="rem-card upcoming"><div class="rem-icon blue">◷</div><div class="rem-info"><div class="cname">Metro Builders — INV-2030</div><div class="cdetail">Due: 30 May 2026 · Scheduled reminder in 10 days</div><div class="camount blue">₹16,
+000</div></div><div class="rem-actions"><button class="btn sm" onclick="toast('Rescheduled to 27 May ✓')">Reschedule</button></div></div><div style="margin-top:8px"><button class="btn primary" onclick="sendAllOverdue()">Send all overdue reminders (3)</button></div></div><div class="tab-pane" id="rem-tab-settings"><div class="card"><div class="card-title"><span class="icon">◈</span>Automation rules</div><div class="table-wrap" style="border:none;border-radius:0;margin-bottom:0"><table><thead><tr><th>Trigger</th><th>Template</th><th>Channel</th><th>Status</th><th></th></tr></thead><tbody><tr><td>3 days before due</td><td>Friendly heads-up</td><td>Email+WhatsApp</td><td><span class="badge green">Active</span></td><td><button class="btn sm" onclick="toast('Rule edited ✓')">Edit</button></td></tr><tr><td>Due date (day 0)</td><td>Payment due today</td><td>Email</td><td><span class="badge green">Active</span></td><td><button class="btn sm" onclick="toast('Rule edited ✓')">Edit</button></td></tr><tr><td>3 days overdue</td><td>1st overdue notice</td><td>Email+SMS</td><td><span class="badge green">Active</span></td><td><button class="btn sm" onclick="toast('Rule edited ✓')">Edit</button></td></tr><tr><td>7 days overdue</td><td>2nd overdue notice</td><td>Email+WhatsApp</td><td><span class="badge green">Active</span></td><td><button class="btn sm" onclick="toast('Rule edited ✓')">Edit</button></td></tr><tr><td>15 days overdue</td><td>Final notice</td><td>Email+Call flag</td><td><span class="badge green">Active</span></td><td><button class="btn sm" onclick="toast('Rule edited ✓')">Edit</button></td></tr><tr><td>30 days overdue</td><td>Escalation alert</td><td>Internal only</td><td><span class="badge amber">Paused</span></td><td><button class="btn sm" onclick="toast('Rule activated ✓')">Activate</button></td></tr></tbody></table></div><button class="btn primary" style="margin-top:12px" onclick="toast('Automation rules saved ✓')">Save rules</button></div><div class="card"><div class="card-title"><span class="icon">◻</span>Template preview — 1st overdue notice</div><div style="background:var(--surface2);border-radius:var(--radius);padding:14px 16px;font-size:13px;line-height:1.9;color:var(--text2)"><strong style="color:var(--text)">Subject:</strong>Payment reminder — Invoice [INV-NO] overdue by [DAYS] days<br><div class="sep"></div>Dear [CUSTOMER NAME],
+<br><br>This is a friendly reminder that Invoice <strong>[INV-NO]</strong>for ₹<strong>[AMOUNT]</strong>(inclusive of GST) was due on <strong>[DUE DATE]</strong>and remains unpaid.<br><br>Kindly arrange payment at your earliest convenience. For any queries,
+please don't hesitate to reach out to us.<br><br>
+ Thank you for your prompt attention to this matter.<br><br>Warm regards,
+<br><strong>ServeFlow Solutions</strong><br><span style="font-size:12px">Ph: 044-2222-3333 | GSTIN: 33AABCS1234Z1Z5</span></div></div></div><div class="tab-pane" id="rem-tab-history"><div class="table-wrap"><table><thead><tr><th>Date sent</th><th>Customer</th><th>Invoice</th><th>Reminder type</th><th>Channel</th><th>Result</th></tr></thead><tbody><tr><td>14 May</td><td>Kavitha Textiles</td><td class="mono">INV-2024</td><td>1st overdue notice</td><td>Email</td><td><span class="badge amber">Opened</span></td></tr><tr><td>13 May</td><td>Priya Hospitals</td><td class="mono">INV-2025</td><td>Due reminder</td><td>WhatsApp</td><td><span class="badge green">Delivered</span></td></tr><tr><td>10 May</td><td>Laksmi Exports</td><td class="mono">INV-2021</td><td>2nd overdue notice</td><td>Email+SMS</td><td><span class="badge amber">Opened</span></td></tr><tr><td>8 May</td><td>Ravi Industries</td><td class="mono">INV-2022</td><td>Pre-due notice</td><td>Email</td><td><span class="badge green">Paid after</span></td></tr><tr><td>5 May</td><td>Metro Builders</td><td class="mono">INV-2023</td><td>Due reminder</td><td>Email</td><td><span class="badge green">Paid same day</span></td></tr><tr><td>1 May</td><td>Laksmi Exports</td><td class="mono">INV-2021</td><td>1st overdue notice</td><td>Email</td><td><span class="badge red">No response</span></td></tr></tbody></table></div></div></div>< !-- ═══ EXPENSES ═══ --><div class="page" id="page-expenses"><div class="page-header"><h1>Expenses &amp;
+Finance</h1><p>Track operational costs with GST input tax credit</p></div><div class="metrics"><div class="metric"><div class="m-label">Total expenses</div><div class="m-val">₹62K</div></div><div class="metric"><div class="m-label">GST paid (ITC)</div><div class="m-val">₹8.4K</div><div class="m-delta up">Claimable</div></div><div class="metric"><div class="m-label">Net cost</div><div class="m-val">₹53.6K</div></div><div class="metric"><div class="m-label">Salaries</div><div class="m-val">₹38K</div><div class="m-delta neutral">61% of total</div></div></div><div class="toolbar"><input placeholder="Search expenses…" oninput="filterTable('exp-body',this.value)"><button class="btn primary" onclick="toast('Expense added ✓')">+Add expense</button></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th><th>GST paid</th><th>ITC eligible</th><th>Paid by</th></tr></thead><tbody id="exp-body"><tr><td>15 May</td><td><span class="badge blue">Salary</span></td><td>Staff payroll (May)</td><td>₹38,
+000</td><td>—</td><td><span class="badge gray">No</span></td><td>Bank transfer</td></tr><tr><td>12 May</td><td><span class="badge amber">Utilities</span></td><td>Electricity bill</td><td>₹4,
+200</td><td>₹756 (18%)</td><td><span class="badge green">Yes</span></td><td>UPI</td></tr><tr><td>10 May</td><td><span class="badge gray">Rent</span></td><td>Office rent</td><td>₹8,
+500</td><td>₹1,
+530 (18%)</td><td><span class="badge green">Yes</span></td><td>Cheque</td></tr><tr><td>8 May</td><td><span class="badge green">Supplies</span></td><td>Stationery+cartridges</td><td>₹3,
+400</td><td>₹612 (18%)</td><td><span class="badge green">Yes</span></td><td>Cash</td></tr><tr><td>5 May</td><td><span class="badge amber">Travel</span></td><td>Client site visits</td><td>₹3,
+200</td><td>—</td><td><span class="badge gray">No</span></td><td>UPI</td></tr><tr><td>2 May</td><td><span class="badge purple">Internet</span></td><td>Broadband bill</td><td>₹1,
+400</td><td>₹252 (18%)</td><td><span class="badge green">Yes</span></td><td>Auto-pay</td></tr><tr><td>1 May</td><td><span class="badge blue">Salary</span></td><td>Advance to staff</td><td>₹3,
+300</td><td>—</td><td><span class="badge gray">No</span></td><td>Bank transfer</td></tr></tbody></table></div></div>< !-- ═══ CUSTOMERS ═══ --><div class="page" id="page-customers"><div class="page-header"><h1>Customers</h1><p>Client management,
+GSTIN records,
+and billing history</p></div><div class="toolbar"><input placeholder="Search customers…" oninput="filterTable('cust-body',this.value)"><button class="btn primary" onclick="toast('Customer added ✓')">+Add customer</button></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>GSTIN</th><th>Segment</th><th>Phone</th><th>Total billed</th><th>Outstanding</th><th>Status</th></tr></thead><tbody id="cust-body"><tr><td><strong>Ravi Industries</strong></td><td class="mono">33AABCR1234Z1Z5</td><td>Manufacturing</td><td>98401-22345</td><td>₹84,
+000</td><td>₹14,
+500</td><td><span class="badge amber">Pending</span></td></tr><tr><td><strong>Kavitha Textiles</strong></td><td class="mono">33AABCK5678Z1Z5</td><td>Retail</td><td>94440-55123</td><td>₹42,
+500</td><td>₹18,
+500</td><td><span class="badge red">Overdue</span></td></tr><tr><td><strong>SunTech Solutions</strong></td><td class="mono">33AABCS9999Z1Z5</td><td>IT Services</td><td>80125-33200</td><td>₹1,
+12,
+000</td><td>₹0</td><td><span class="badge green">Clear</span></td></tr><tr><td><strong>Priya Hospitals</strong></td><td>Unregistered</td><td>Healthcare</td><td>99400-77890</td><td>₹38,
+000</td><td>₹11,
+000</td><td><span class="badge amber">Pending</span></td></tr><tr><td><strong>Laksmi Exports</strong></td><td class="mono">33AABCL3333Z1Z5</td><td>Logistics</td><td>97890-11203</td><td>₹65,
+500</td><td>₹22,
+500</td><td><span class="badge red">Overdue</span></td></tr><tr><td><strong>Metro Builders</strong></td><td class="mono">33AABCM7777Z1Z5</td><td>Construction</td><td>93810-44560</td><td>₹29,
+000</td><td>₹0</td><td><span class="badge green">Clear</span></td></tr></tbody></table></div></div>< !-- ═══ INVENTORY ═══ --><div class="page" id="page-inventory"><div class="page-header"><h1>Inventory</h1><p>Stock tracking for tools,
+materials,
+and consumables</p></div><div class="toolbar"><input placeholder="Search items…" oninput="filterTable('stock-body',this.value)"><button class="btn primary" onclick="toast('Item added ✓')">+Add item</button></div><div class="table-wrap"><table><thead><tr><th>Item name</th><th>Category</th><th>In stock</th><th>Min qty</th><th>Unit cost</th><th>Total value</th><th>Status</th></tr></thead><tbody id="stock-body"><tr><td><strong>Laptop (refurb)</strong></td><td>Equipment</td><td>8</td><td>3</td><td>₹22,
+000</td><td>₹1,
+76,
+000</td><td><span class="badge green">OK</span></td></tr><tr><td><strong>Printer cartridges</strong></td><td>Consumable</td><td>2</td><td>5</td><td>₹850</td><td>₹1,
+700</td><td><span class="badge red">Low stock</span></td></tr><tr><td><strong>Network cables</strong></td><td>Supplies</td><td>45</td><td>10</td><td>₹120</td><td>₹5,
+400</td><td><span class="badge green">OK</span></td></tr><tr><td><strong>UPS units</strong></td><td>Equipment</td><td>4</td><td>2</td><td>₹5,
+500</td><td>₹22,
+000</td><td><span class="badge green">OK</span></td></tr><tr><td><strong>A4 paper (ream)</strong></td><td>Stationery</td><td>3</td><td>10</td><td>₹280</td><td>₹840</td><td><span class="badge red">Low stock</span></td></tr><tr><td><strong>Tool kit</strong></td><td>Equipment</td><td>6</td><td>2</td><td>₹1,
+200</td><td>₹7,
+200</td><td><span class="badge green">OK</span></td></tr><tr><td><strong>Extension boards</strong></td><td>Supplies</td><td>12</td><td>4</td><td>₹450</td><td>₹5,
+400</td><td><span class="badge green">OK</span></td></tr></tbody></table></div></div>< !-- ═══ PURCHASES ═══ --><div class="page" id="page-purchases"><div class="page-header"><h1>Purchases &amp;
+Suppliers</h1><p>Purchase orders and supplier management with GST tracking</p></div><div class="toolbar"><input placeholder="Search orders…" oninput="filterTable('po-body',this.value)"><button class="btn primary" onclick="toast('Purchase order created ✓')">+New PO</button></div><div class="table-wrap"><table><thead><tr><th>PO #</th><th>Supplier</th><th>Items</th><th>Taxable</th><th>GST</th><th>Total</th><th>Due date</th><th>Status</th></tr></thead><tbody id="po-body"><tr><td class="mono">PO-115</td><td>TechSource India</td><td>Laptops ×3</td><td>₹55,
+932</td><td>₹10,
+068 (18%)</td><td><strong>₹66,
+000</strong></td><td>25 May</td><td><span class="badge blue">Ordered</span></td></tr><tr><td class="mono">PO-114</td><td>Stationery Hub</td><td>Paper,
+pens</td><td>₹3,
+051</td><td>₹349 (12%)</td><td><strong>₹3,
+400</strong></td><td>19 May</td><td><span class="badge green">Received</span></td></tr><tr><td class="mono">PO-113</td><td>PrintCo</td><td>Cartridges ×10</td><td>₹7,
+203</td><td>₹1,
+297 (18%)</td><td><strong>₹8,
+500</strong></td><td>18 May</td><td><span class="badge blue">Ordered</span></td></tr><tr><td class="mono">PO-112</td><td>OfficePoint</td><td>UPS ×2</td><td>₹9,
+322</td><td>₹1,
+678 (18%)</td><td><strong>₹11,
+000</strong></td><td>17 May</td><td><span class="badge amber">Pending</span></td></tr><tr><td class="mono">PO-111</td><td>NetGear Dist.</td><td>Cables ×50</td><td>₹5,
+085</td><td>₹915 (18%)</td><td><strong>₹6,
+000</strong></td><td>10 May</td><td><span class="badge green">Received</span></td></tr></tbody></table></div></div>< !-- ═══ REPORTS ═══ --><div class="page" id="page-reports"><div class="page-header"><h1>Reports &amp;
+Financial Analysis</h1><p>Business intelligence — May 2026</p></div><div class="metrics"><div class="metric"><div class="m-label">Gross revenue</div><div class="m-val">₹2.40L</div><div class="m-delta up">↑ 12% vs Apr</div></div><div class="metric"><div class="m-label">Total expenses</div><div class="m-val">₹62K</div><div class="m-delta down">↑ 8% vs Apr</div></div><div class="metric"><div class="m-label">Net profit</div><div class="m-val">₹1.78L</div><div class="m-delta up">74.2% margin</div></div><div class="metric"><div class="m-label">Collection rate</div><div class="m-val">82%</div><div class="m-delta down">6 outstanding</div></div><div class="metric"><div class="m-label">GST collected</div><div class="m-val">₹43.2K</div></div><div class="metric"><div class="m-label">GST net payable</div><div class="m-val">₹34.8K</div><div class="m-delta down">After ITC</div></div></div><div class="grid-2"><div class="card"><div class="card-title">Revenue by service (May 2026)</div><div class="chart-container" style="height:220px"><canvas id="revChart" role="img" aria-label="Doughnut chart: Consulting 42.5%, Maintenance 30%, Training 22.5%, Support 15%">Revenue by service for May 2026.</canvas></div><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:12px;color:var(--text2)"><span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#1a9e6e"></span>Consulting ₹1.02L</span><span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#1a5faa"></span>Maintenance ₹72K</span><span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#b87318"></span>Training ₹54K</span><span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#888"></span>Support ₹36K</span></div></div><div class="card"><div class="card-title">Customer revenue concentration</div><div class="chart-container" style="height:220px"><canvas id="custChart" role="img" aria-label="Bar chart showing revenue per customer. SunTech leads at ₹1.12L.">Customer revenue breakdown.</canvas></div></div></div><div class="card"><div class="card-title">GST compliance &amp;
+financial health</div><div class="grid-3" style="margin-bottom:0"><div class="score-item"><div style="font-size:12px;color:var(--text2);margin-bottom:4px">Filing readiness</div><div class="score-num" style="color:var(--green)">72%</div><div class="score-bar"><div class="score-fill" style="width:72%;background:var(--green)"></div></div><div style="font-size:11px;color:var(--text3)">GSTR-1 due in 8 days</div></div><div class="score-item"><div style="font-size:12px;color:var(--text2);margin-bottom:4px">ITC utilisation</div><div class="score-num" style="color:var(--amber)">19%</div><div class="score-bar"><div class="score-fill" style="width:19%;background:var(--amber)"></div></div><div style="font-size:11px;color:var(--text3)">₹8.4K of ₹43.2K collected</div></div><div class="score-item"><div style="font-size:12px;color:var(--text2);margin-bottom:4px">GSTIN coverage</div><div class="score-num" style="color:var(--amber)">67%</div><div class="score-bar"><div class="score-fill" style="width:67%;background:var(--amber)"></div></div><div style="font-size:11px;color:var(--text3)">4 of 6 customers registered</div></div></div></div><div class="card"><div class="card-title">Key insights &amp;
+recommendations</div><div class="insight-item"><div class="insight-icon red">⚠</div><div class="insight-body"><div class="i-title">Customer concentration risk — top 2=81% of revenue</div><div class="i-desc">SunTech (₹1.12L) and Ravi Industries (₹84K) dominate your revenue. Losing either would be catastrophic. Target capping any single client below 30%.</div><div class="i-action">→ Diversify — onboard 2–3 new mid-size clients in Q3</div></div></div><div class="insight-item"><div class="insight-icon amber">◷</div><div class="insight-body"><div class="i-title">₹52,
+000 outstanding is 21.7% of May revenue</div><div class="i-desc">Three clients with overdue invoices total ₹52K in uncollected cash you've already earned. Enforce Net-15 terms for new clients and offer 2% early-payment discounts.</div>
+ <div class="i-action">→ Chase Laksmi Exports (₹22.5K, 16 days) with a final notice this week</div></div></div><div class="insight-item"><div class="insight-icon green">◈</div><div class="insight-body"><div class="i-title">Convert support clients to Annual Maintenance Contracts</div><div class="i-desc">Support at ₹36K is highly scalable. Productising it into AMC retainers (₹15K–₹25K/client/year) creates predictable recurring revenue without adding headcount.</div><div class="i-action">→ Target 3 existing support clients for AMC conversion in June</div></div></div><div class="insight-item"><div class="insight-icon blue">◻</div><div class="insight-body"><div class="i-title">Low ITC recovery — claim additional ₹5,
+000–₹8,
+000/month</div><div class="i-desc">Only 19% of GST collected is being offset via input credit. Verify supplier GSTINs for PO-112 to PO-115 are filing returns so ITC appears in your GSTR-2B automatically.</div><div class="i-action">→ Confirm all 4 supplier GSTINs before GSTR-3B filing</div></div></div></div><div class="card"><div class="card-title">Priority action plan</div><div class="priority-row"><div class="pnum">1</div><div class="ptxt">File GSTR-1 before 25 May — add HSN codes to INV-2024 and INV-2025 first</div><span class="badge red">Urgent</span></div><div class="priority-row"><div class="pnum">2</div><div class="ptxt">Send final notice to Laksmi Exports — ₹22,
+500 overdue 16 days</div><span class="badge red">This week</span></div><div class="priority-row"><div class="pnum">3</div><div class="ptxt">Verify supplier GSTINs for PO-112 to PO-115 to unlock ITC</div><span class="badge amber">This week</span></div><div class="priority-row"><div class="pnum">4</div><div class="ptxt">Collect GSTIN+billing address from Priya Hospitals (B2C compliance)</div><span class="badge amber">Before GSTR-1</span></div><div class="priority-row"><div class="pnum">5</div><div class="ptxt">Convert 3 support clients to AMC retainers</div><span class="badge blue">June target</span></div><div class="priority-row"><div class="pnum">6</div><div class="ptxt">Run win-back campaign to 15 dormant customers</div><span class="badge blue">June target</span></div><div class="priority-row"><div class="pnum">7</div><div class="ptxt">Onboard 2 new mid-size clients to reduce concentration risk</div><span class="badge gray">Q3 goal</span></div></div><div style="display:flex;gap:8px"><button class="btn primary" onclick="toast('Full report exported to Drive ✓')">Export to Google Drive</button><button class="btn" onclick="window.print()">Print / Save PDF</button></div></div></main></div></div>< !-- TOAST --><div id="toast"></div><script>
+
+/* ── Navigation ── */
+function goPage(id, el) {
+    document.querySelectorAll('.page').forEach(p=> p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n=> n.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    el.classList.add('active');
+    if (id==='reports') initCharts();
+}
+
+/* ── Tabs ── */
+function switchTab(grp, tab, el) {
+    var prefix=grp+'-tab-';
+    document.querySelectorAll('[id^="' + prefix + '"]').forEach(p=> p.classList.remove('active'));
+    document.getElementById(prefix + tab).classList.add('active');
+    el.parentElement.querySelectorAll('.tab-btn').forEach(t=> t.classList.remove('active'));
+    el.classList.add('active');
+}
+
+/* ── Table filter ── */
+function filterTable(id, q) {
+    document.getElementById(id).querySelectorAll('tr').forEach(r=> {
+            r.style.display=r.textContent.toLowerCase().includes(q.toLowerCase()) ? '' : 'none';
+        });
+}
+
+/* ── Toast ── */
+function toast(msg) {
+    var t=document.getElementById('toast');
+    t.textContent=msg;
+    t.style.opacity='1';
+    setTimeout(()=> t.style.opacity='0', 2800);
+}
+
+/* ── Reminders ── */
+function sendReminder(name) {
+    toast('Reminder sent to ' + name + ' ✓');
+}
+
+function markPaid(name) {
+    toast(name + ' marked as paid ✓');
+}
+
+function sendAllOverdue() {
+    toast('Overdue reminders sent to 3 customers ✓');
+}
+
+/* ── Invoice line items ── */
+var lineSeq=0;
+
+function addLine() {
+    lineSeq++;
+    var id='li'+lineSeq;
+    var row=document.createElement('div');
+    row.className='line-item-row';
+    row.id=id;
+    row.innerHTML='<input placeholder="Service description" oninput="calcGST()">'+'<input type="number" value="1" min="1" oninput="calcGST()">'+'<input type="number" placeholder="0.00" oninput="calcGST()">'+'<input type="number" value="0" min="0" max="100" oninput="calcGST()">'+'<span class="line-amt" id="amt-'+id+'">₹0</span>'+'<button class="rm-btn" onclick="removeLine(\''+id+'\')">✕</button>';
+    document.getElementById('line-items').appendChild(row);
+    calcGST();
+}
+
+function removeLine(id) {
+    var el=document.getElementById(id);
+    if (el) el.remove();
+    calcGST();
+}
+
+function fmt(n) {
+    return '₹'+Math.round(n).toLocaleString('en-IN');
+}
+
+function calcGST() {
+    var sub=0,
+    totalDisc=0;
+
+    document.querySelectorAll('#line-items .line-item-row').forEach(row=> {
+            var ins=row.querySelectorAll('input');
+            if (ins.length < 4) return;
+            var qty=parseFloat(ins[1].value) || 0;
+            var rate=parseFloat(ins[2].value) || 0;
+            var disc=parseFloat(ins[3].value) || 0;
+            var gross=qty * rate;
+            var discAmt=gross * disc / 100;
+            var net=gross - discAmt;
+            sub +=net; totalDisc +=discAmt;
+            var amtEl=row.querySelector('[id^="amt-"]');
+            if (amtEl) amtEl.textContent=fmt(net);
+        });
+
+    var rate=parseInt(document.getElementById('gst-rate').value) || 0;
+    var isInter=document.getElementById('cust-state').value==='inter';
+    var gst=sub * rate / 100;
+    var total=sub+gst;
+
+    document.getElementById('s-sub').textContent=fmt(sub);
+    document.getElementById('s-total').textContent=fmt(total);
+
+    if (totalDisc > 0) {
+        document.getElementById('disc-row').style.display='';
+        document.getElementById('s-disc').textContent='− '+fmt(totalDisc);
+    }
+
+    else {
+        document.getElementById('disc-row').style.display='none';
+    }
+
+    if (isInter) {
+        document.getElementById('cgst-row').style.display='none';
+        document.getElementById('sgst-row').style.display='none';
+        document.getElementById('igst-row').style.display='';
+        document.querySelector('#igst-row span:first-child').textContent='IGST ('+rate+'%)';
+        document.getElementById('s-igst').textContent=fmt(gst);
+    }
+
+    else {
+        document.getElementById('cgst-row').style.display='';
+        document.getElementById('sgst-row').style.display='';
+        document.getElementById('igst-row').style.display='none';
+        document.querySelector('#cgst-row span:first-child').textContent='CGST ('+(rate/2)+'%)';
+        document.querySelector('#sgst-row span:first-child').textContent='SGST ('+(rate/2)+'%)';
+        document.getElementById('s-cgst').textContent=fmt(gst / 2);
+        document.getElementById('s-sgst').textContent=fmt(gst / 2);
+    }
+}
+
+function previewInvoice() {
+    var sub=0;
+    var lines=[];
+
+    document.querySelectorAll('#line-items .line-item-row').forEach(row=> {
+            var ins=row.querySelectorAll('input');
+            if (ins.length < 4) return;
+            var desc=ins[0].value || 'Service';
+            var qty=parseFloat(ins[1].value) || 0;
+            var rate=parseFloat(ins[2].value) || 0;
+            var disc=parseFloat(ins[3].value) || 0;
+            var net=qty * rate * (1 - disc / 100);
+            sub +=net;
+
+            lines.push({
+                desc, qty, rate: Math.round(rate), net
+            });
+    });
+
+var gstRate=parseInt(document.getElementById('gst-rate').value) || 0;
+var isInter=document.getElementById('cust-state').value==='inter';
+var gst=sub * gstRate / 100;
+var total=sub+gst;
+var cn=document.getElementById('cust-name').value || 'Customer Name';
+var cg=document.getElementById('cust-gstin').value;
+var ca=document.getElementById('cust-addr').value;
+var invNo=document.getElementById('inv-no').value;
+var invDate=document.getElementById('inv-date').value;
+var dueDate=document.getElementById('due-date').value;
+var hsn=document.getElementById('hsn').value;
+
+var linesHTML=lines.map(l=> '<div class="inv-row subtotal"><span>' + l.desc + ' &nbsp;·&nbsp; ' + l.qty + ' × ₹' + l.rate.toLocaleString('en-IN') + '</span><span>' + fmt(l.net) + '</span></div>'
+).join('');
+
+var gstHTML=isInter ? '<div class="inv-row gst-line"><span>IGST @ '+gstRate+'%</span><span>'+fmt(gst)+'</span></div>'
+: '<div class="inv-row gst-line"><span>CGST @ '+(gstRate/2)+'%</span><span>'+fmt(gst/2)+'</span></div>'+'<div class="inv-row gst-line"><span>SGST @ '+(gstRate/2)+'%</span><span>'+fmt(gst/2)+'</span></div>';
+
+document.getElementById('preview-content').innerHTML='<div class="inv-preview-head">'+'<div>'+'<div class="inv-co">ServeFlow Solutions</div>'+'<div class="inv-addr">GSTIN: 33AABCS1234Z1Z5<br>12, Anna Salai, Chennai — 600 002<br>Tamil Nadu, India</div>'+'</div>'+'<div style="text-align:right">'+'<div class="inv-badge">Tax invoice</div>'+'<div class="inv-addr" style="margin-top:6px">Invoice: '+invNo+'<br>Date: '+invDate+'<br>Due: '+(dueDate || 'Net 30')+'</div>'+'</div>'+'</div>'+'<div class="sep"></div>'+'<div style="margin:12px 0">'+'<div class="inv-label">Bill to</div>'+'<div style="font-weight:600;font-size:14px;margin-bottom:2px">'+cn+'</div>'+(cg ? '<div style="font-size:12px;color:var(--text2);font-family:DM Mono,monospace">GSTIN: ' + cg + '</div>' : '<div style="font-size:12px;color:var(--text2)">Unregistered consumer</div>')+(ca ? '<div style="font-size:12px;color:var(--text2);margin-top:2px;line-height:1.6">' + ca.replace(/\n/g, '<br>') + '</div>' : '')+'</div>'+(hsn ? '<div style="font-size:12px;color:var(--text3);margin-bottom:10px">HSN/SAC: ' + hsn + '</div>' : '')+'<div class="sep"></div>'+linesHTML+'<div class="sep"></div>'+'<div class="inv-row subtotal"><span>Subtotal (taxable value)</span><span>'+fmt(sub)+'</span></div>'+gstHTML+'<div class="inv-row total-line"><span>Total payable</span><span>'+fmt(total)+'</span></div>';
+
+document.getElementById('preview-wrap').style.display='block';
+
+document.getElementById('preview-wrap').scrollIntoView({
+    behavior: 'smooth'
+});
+}
+
+function createInvoice() {
+    document.getElementById('preview-wrap').style.display='none';
+    toast('Invoice saved & synced to Drive ✓ — Reminder scheduled automatically');
+    var no=document.getElementById('inv-no');
+    var num=parseInt(no.value.replace('INV-', '')) || 2029;
+    no.value='INV-'+(num + 1);
+}
+
+/* ── Charts ── */
+var chartsInited=false;
+
+function initCharts() {
+    if (chartsInited) return;
+    chartsInited=true;
+
+    new Chart(document.getElementById('revChart'), {
+
+        type: 'doughnut',
+        data: {
+
+            labels: ['Consulting', 'Maintenance', 'Training', 'Support', 'Other'],
+            datasets: [ {
+                data: [102000, 72000, 54000, 36000, 14000], backgroundColor: ['#1a9e6e', '#1a5faa', '#b87318', '#888780', '#7b71d0'], borderWidth: 2, borderColor: '#fff', hoverOffset: 5
+            }
+
+            ]
+        }
+
+        ,
+        options: {
+
+            responsive: true, maintainAspectRatio: false, cutout: '60%',
+            plugins: {
+                legend: {
+                    display: false
+                }
+
+                , tooltip: {
+                    callbacks: {
+                        label: c=> ' ₹' + c.raw.toLocaleString('en-IN')
+                    }
+                }
+            }
+        }
+    });
+
+new Chart(document.getElementById('custChart'), {
+
+    type: 'bar',
+    data: {
+
+        labels: ['SunTech', 'Ravi Ind.', 'Laksmi', 'Kavitha', 'Priya', 'Metro'],
+        datasets: [ {
+            data: [112000, 84000, 65500, 42500, 38000, 29000], backgroundColor: ['#1a9e6e', '#1a5faa', '#888780', '#b87318', '#c93535', '#7b71d0'], borderRadius: 4, borderSkipped: false
+        }
+
+        ]
+    }
+
+    ,
+    options: {
+
+        responsive: true, maintainAspectRatio: false, indexAxis: 'y',
+        plugins: {
+            legend: {
+                display: false
+            }
+
+            , tooltip: {
+                callbacks: {
+                    label: c=> ' ₹' + c.raw.toLocaleString('en-IN')
+                }
+            }
+        }
+
+        ,
+        scales: {
+            x: {
+                grid: {
+                    color: 'rgba(0,0,0,0.04)'
+                }
+
+                , ticks: {
+                    color: '#9e9d99', callback: v=> '₹' + Math.round(v/1000) + 'K'
+                }
+
+                , border: {
+                    display: false
+                }
+            }
+
+            ,
+            y: {
+                grid: {
+                    display: false
+                }
+
+                , ticks: {
+                    color: '#9e9d99'
+                }
+
+                , border: {
+                    display: false
+                }
+            }
+        }
+    }
+});
+}
+
+/* ── Init ── */
+addLine();
+calcGST();
+</script></body></html>

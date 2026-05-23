@@ -1,0 +1,3771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SteelFlow ERP — TMT Steel Supplier Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+    <style>
+        :root {
+            --bg: #f5f4f0;
+            --surface: #ffffff;
+            --surface2: #f0efe9;
+            --border: rgba(0, 0, 0, 0.09);
+            --border2: rgba(0, 0, 0, 0.15);
+            --text: #1a1917;
+            --text2: #6b6a66;
+            --text3: #9e9d99;
+            --green: #1a9e6e;
+            --green-bg: #e2f5ed;
+            --green-text: #0d6647;
+            --amber: #b87318;
+            --amber-bg: #faeedd;
+            --amber-text: #7a4a08;
+            --red: #c93535;
+            --red-bg: #fbeaea;
+            --red-text: #8b2020;
+            --blue: #1a5faa;
+            --blue-bg: #e5f0fb;
+            --blue-text: #0d3f78;
+            --purple: #5b4ab8;
+            --purple-bg: #eeedf8;
+            --purple-text: #3b2e8a;
+            --nav-w: 210px;
+            --hdr-h: 54px;
+            --radius: 8px;
+            --radius-lg: 12px;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+            --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        :root.dark-theme {
+            --bg: #0e0d0b;
+            --surface: #181715;
+            --surface2: #24221f;
+            --border: rgba(255, 255, 255, 0.08);
+            --border2: rgba(255, 255, 255, 0.16);
+            --text: #f5f4f0;
+            --text2: #a8a7a2;
+            --text3: #757470;
+            
+            --green-bg: rgba(26, 158, 110, 0.15);
+            --green-text: #4ade80;
+            
+            --amber-bg: rgba(184, 115, 24, 0.15);
+            --amber-text: #fbbf24;
+            
+            --red-bg: rgba(201, 53, 53, 0.15);
+            --red-text: #f87171;
+            
+            --blue-bg: rgba(26, 95, 170, 0.15);
+            --blue-text: #60a5fa;
+            
+            --purple-bg: rgba(91, 74, 184, 0.15);
+            --purple-text: #a78bfa;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 14px;
+            line-height: 1.5;
+            height: 100vh;
+            overflow: hidden;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        a {
+            color: var(--blue);
+            text-decoration: none;
+        }
+
+        /* Layout */
+        #shell {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        #hdr {
+            height: var(--hdr-h);
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            gap: 12px;
+            flex-shrink: 0;
+            z-index: 50;
+        }
+
+        #hdr .logo {
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        #hdr .logo em {
+            color: var(--red);
+            font-style: normal;
+            font-weight: 800;
+            margin-right: 2px;
+        }
+
+        #hdr .tagline {
+            font-size: 12px;
+            color: var(--text3);
+            margin-left: 2px;
+        }
+
+        #hdr .hdr-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .hdr-pill {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            color: var(--text2);
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 99px;
+            padding: 3px 10px;
+        }
+
+        .hdr-pill .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .hdr-pill .dot.green { background: var(--green); }
+        .hdr-pill .dot.red { background: var(--red); }
+        .hdr-pill .dot.amber { background: var(--amber); }
+
+        #body {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Nav */
+        #nav {
+            width: var(--nav-w);
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            flex-shrink: 0;
+            z-index: 100;
+        }
+
+        .nav-section {
+            padding: 14px 12px 4px;
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text3);
+            text-transform: uppercase;
+            letter-spacing: .08em;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 8px 12px;
+            margin: 1px 8px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--text2);
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .nav-item:hover {
+            background: var(--surface2);
+            color: var(--text);
+        }
+
+        .nav-item.active {
+            background: var(--surface2);
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        .nav-item .icon {
+            font-size: 15px;
+            width: 18px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .nav-item .count {
+            margin-left: auto;
+            background: var(--red);
+            color: #fff;
+            font-size: 10px;
+            padding: 1px 6px;
+            border-radius: 99px;
+            font-weight: 600;
+        }
+
+        .nav-bottom {
+            margin-top: auto;
+            padding: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .nav-biz {
+            font-size: 12px;
+        }
+
+        .nav-biz .name {
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .nav-biz .gstin {
+            color: var(--text3);
+            font-family: 'DM Mono', monospace;
+            font-size: 11px;
+            margin-top: 1px;
+        }
+
+        /* Main */
+        #main {
+            flex: 1;
+            overflow-y: auto;
+            padding: 22px 24px;
+            background: var(--bg);
+            transition: background 0.3s;
+            width: 100%;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.15s ease-out;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page-header {
+            margin-bottom: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 12px;
+        }
+
+        .page-header h1 {
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+        }
+
+        .page-header p {
+            font-size: 13px;
+            color: var(--text2);
+            margin-top: 2px;
+        }
+
+        /* Metric grid */
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .metric {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 14px 16px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        
+        .metric:hover {
+            transform: translateY(-1px);
+            border-color: var(--border2);
+        }
+
+        .metric .m-label {
+            font-size: 11px;
+            color: var(--text3);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            margin-bottom: 6px;
+        }
+
+        .metric .m-val {
+            font-size: 22px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        .metric .m-delta {
+            font-size: 12px;
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .m-delta.up { color: var(--green); }
+        .m-delta.down { color: var(--red); }
+        .m-delta.neutral { color: var(--text3); }
+
+        /* Cards */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow);
+        }
+
+        .card-title {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text2);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .card-title .icon {
+            font-size: 14px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 14px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+            gap: 12px;
+        }
+
+        /* Tables */
+        .table-wrap {
+            overflow: hidden;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            background: var(--surface);
+            margin-bottom: 14px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        thead th {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text3);
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            padding: 10px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            background: var(--surface2);
+        }
+
+        tbody td {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text);
+            vertical-align: middle;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover td {
+            background: var(--surface2);
+        }
+
+        td .mono {
+            font-family: 'DM Mono', monospace;
+            font-size: 12px;
+            color: var(--text2);
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 500;
+            padding: 2px 8px;
+            border-radius: 99px;
+            white-space: nowrap;
+        }
+
+        .badge.green { background: var(--green-bg); color: var(--green-text); }
+        .badge.amber { background: var(--amber-bg); color: var(--amber-text); }
+        .badge.red { background: var(--red-bg); color: var(--red-text); }
+        .badge.blue { background: var(--blue-bg); color: var(--blue-text); }
+        .badge.purple { background: var(--purple-bg); color: var(--purple-text); }
+        .badge.gray { background: var(--surface2); color: var(--text2); }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 0 14px;
+            height: 34px;
+            border: 1px solid var(--border2);
+            border-radius: var(--radius);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            background: var(--surface);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            transition: var(--transition);
+        }
+
+        .btn:hover {
+            background: var(--surface2);
+        }
+
+        .btn.primary {
+            background: var(--red);
+            color: #fff;
+            border-color: var(--red);
+        }
+
+        .btn.primary:hover {
+            background: #ab2828;
+            border-color: #ab2828;
+        }
+
+        .btn.danger {
+            background: var(--red-bg);
+            color: var(--red-text);
+            border-color: #f0a0a0;
+        }
+
+        .btn.danger:hover {
+            background: #f5c8c8;
+        }
+
+        .btn.info {
+            background: var(--blue-bg);
+            color: var(--blue-text);
+            border-color: #b0ccee;
+        }
+
+        .btn.info:hover {
+            background: #cfe0f5;
+        }
+
+        .btn.sm {
+            height: 28px;
+            padding: 0 10px;
+            font-size: 12px;
+        }
+
+        /* Toolbar */
+        .toolbar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar input,
+        .toolbar select {
+            height: 34px;
+            padding: 0 12px;
+            border: 1px solid var(--border2);
+            border-radius: var(--radius);
+            font-size: 13px;
+            background: var(--surface);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .toolbar input {
+            flex: 1;
+            min-width: 140px;
+        }
+
+        .toolbar input:focus,
+        .toolbar select:focus {
+            outline: none;
+            border-color: var(--red);
+            box-shadow: 0 0 0 3px rgba(201, 53, 53, .1);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 16px;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .tab-btn {
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text2);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
+            transition: color .15s;
+        }
+
+        .tab-btn:hover {
+            color: var(--text);
+        }
+
+        .tab-btn.active {
+            color: var(--red);
+            border-bottom-color: var(--red);
+        }
+
+        .tab-pane {
+            display: none;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        /* Form elements */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text2);
+            margin-bottom: 4px;
+        }
+
+        .field input,
+        .field select,
+        .field textarea {
+            width: 100%;
+            padding: 7px 11px;
+            border: 1px solid var(--border2);
+            border-radius: var(--radius);
+            font-size: 13px;
+            background: var(--surface);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            transition: border-color .15s;
+        }
+
+        .field input:focus,
+        .field select:focus,
+        .field textarea:focus {
+            outline: none;
+            border-color: var(--red);
+            box-shadow: 0 0 0 3px rgba(201, 53, 53, .1);
+        }
+
+        .field textarea {
+            resize: vertical;
+            min-height: 72px;
+        }
+
+        /* Bar charts (custom) */
+        .bar-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-size: 12px;
+        }
+
+        .bar-row .name {
+            width: 90px;
+            color: var(--text2);
+            flex-shrink: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .bar-track {
+            flex: 1;
+            height: 8px;
+            background: var(--surface2);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            background: var(--red);
+            transition: width .5s ease;
+        }
+
+        .bar-val {
+            width: 55px;
+            text-align: right;
+            color: var(--text2);
+            flex-shrink: 0;
+        }
+
+        /* Divider */
+        .sep {
+            border-top: 1px solid var(--border);
+            margin: 12px 0;
+        }
+
+        /* Invoice row */
+        .inv-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            padding: 4px 0;
+        }
+
+        .inv-row.subtotal { color: var(--text2); }
+        .inv-row.gst-line { color: var(--text2); }
+
+        .inv-row.total-line {
+            font-weight: 600;
+            font-size: 15px;
+            border-top: 1px solid var(--border);
+            margin-top: 6px;
+            padding-top: 8px;
+        }
+
+        /* Reminder items */
+        .rem-card {
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 13px 15px;
+            margin-bottom: 9px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--surface);
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        
+        .rem-card:hover {
+            transform: translateX(2px);
+        }
+
+        .rem-card.overdue {
+            border-color: #f5b8b8;
+            background: rgba(201, 53, 53, 0.03);
+        }
+
+        .rem-card.due-today {
+            border-color: #f5d48c;
+            background: rgba(184, 115, 24, 0.03);
+        }
+
+        .rem-card.upcoming {
+            background: var(--surface2);
+        }
+
+        .rem-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .rem-icon.red { background: var(--red-bg); color: var(--red); }
+        .rem-icon.amber { background: var(--amber-bg); color: var(--amber); }
+        .rem-icon.blue { background: var(--blue-bg); color: var(--blue); }
+
+        .rem-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .rem-info .cname {
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .rem-info .cdetail {
+            font-size: 12px;
+            color: var(--text2);
+            margin-top: 1px;
+        }
+
+        .rem-info .camount {
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        .rem-info .camount.red { color: var(--red); }
+        .rem-info .camount.amber { color: var(--amber); }
+        .rem-info .camount.blue { color: var(--blue); }
+
+        .rem-actions {
+            display: flex;
+            gap: 7px;
+            flex-shrink: 0;
+        }
+
+        /* GST scorecard */
+        .score-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 14px;
+        }
+
+        .score-item .score-num {
+            font-size: 26px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            margin-bottom: 4px;
+        }
+
+        .score-bar {
+            height: 6px;
+            background: var(--surface2);
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 6px 0 4px;
+        }
+
+        .score-fill {
+            height: 100%;
+            border-radius: 3px;
+        }
+
+        /* Insight cards */
+        .insight-item {
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 13px 14px;
+            margin-bottom: 9px;
+            display: flex;
+            gap: 12px;
+            background: var(--surface);
+        }
+
+        .insight-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            flex-shrink: 0;
+        }
+
+        .insight-icon.red { background: var(--red-bg); color: var(--red); }
+        .insight-icon.amber { background: var(--amber-bg); color: var(--amber); }
+        .insight-icon.green { background: var(--green-bg); color: var(--green); }
+        .insight-icon.blue { background: var(--blue-bg); color: var(--blue); }
+
+        .insight-body .i-title {
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 3px;
+        }
+
+        .insight-body .i-desc {
+            font-size: 12px;
+            color: var(--text2);
+            line-height: 1.6;
+        }
+
+        .insight-body .i-action {
+            font-size: 12px;
+            color: var(--green);
+            font-weight: 500;
+            margin-top: 5px;
+        }
+
+        /* Priority list */
+        .priority-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+        }
+
+        .priority-row:last-child {
+            border-bottom: none;
+        }
+
+        .pnum {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--surface2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text2);
+            flex-shrink: 0;
+        }
+
+        .ptxt {
+            flex: 1;
+        }
+
+        /* Line items (steel specific invoice columns) */
+        .line-items-hdr {
+            display: grid;
+            grid-template-columns: 2fr 90px 90px 100px 80px 30px;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text3);
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            margin-bottom: 6px;
+        }
+
+        .line-item-row {
+            display: grid;
+            grid-template-columns: 2fr 90px 90px 100px 80px 30px;
+            gap: 6px;
+            align-items: center;
+            margin-bottom: 7px;
+        }
+
+        .line-item-row select,
+        .line-item-row input {
+            width: 100%;
+            padding: 6px 9px;
+            border: 1px solid var(--border2);
+            border-radius: var(--radius);
+            font-size: 13px;
+            font-family: 'DM Sans', sans-serif;
+            background: var(--surface);
+            color: var(--text);
+        }
+
+        .line-item-row input:focus,
+        .line-item-row select:focus {
+            outline: none;
+            border-color: var(--red);
+        }
+
+        .line-amt {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text);
+            text-align: right;
+        }
+
+        .rm-btn {
+            width: 26px;
+            height: 26px;
+            border: 1px solid var(--border2);
+            border-radius: var(--radius);
+            background: var(--surface);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: var(--text2);
+        }
+
+        .rm-btn:hover {
+            background: var(--red-bg);
+            color: var(--red);
+            border-color: #f0a0a0;
+        }
+
+        /* GST summary box */
+        .gst-box {
+            background: var(--surface2);
+            border-radius: var(--radius);
+            padding: 13px 15px;
+            margin-top: 10px;
+        }
+
+        .gst-row-item {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            padding: 3px 0;
+            color: var(--text2);
+        }
+
+        .gst-row-item.total {
+            font-weight: 600;
+            color: var(--text);
+            font-size: 14px;
+            border-top: 1px solid var(--border);
+            margin-top: 6px;
+            padding-top: 7px;
+        }
+
+        /* Invoice preview */
+        .inv-preview {
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 22px 24px;
+            background: var(--surface);
+            font-size: 13px;
+        }
+
+        .inv-preview-head {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+
+        .inv-co {
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+        }
+
+        .inv-addr {
+            font-size: 12px;
+            color: var(--text2);
+            line-height: 1.8;
+            margin-top: 3px;
+        }
+
+        .inv-label {
+            font-size: 12px;
+            color: var(--text3);
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+
+        .inv-badge {
+            display: inline-block;
+            background: var(--red);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 4px;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+        }
+
+        /* Alerts box */
+        .alert-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: var(--radius);
+            margin-bottom: 6px;
+            font-size: 13px;
+        }
+
+        .alert-item.alert-red { background: var(--red-bg); color: var(--red-text); }
+        .alert-item.alert-amber { background: var(--amber-bg); color: var(--amber-text); }
+        .alert-item.alert-blue { background: var(--blue-bg); color: var(--blue-text); }
+        .alert-item.alert-green { background: var(--green-bg); color: var(--green-text); }
+
+        /* Toast */
+        #toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #1a1917;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 500;
+            padding: 10px 16px;
+            border-radius: var(--radius);
+            opacity: 0;
+            transition: opacity .25s, transform 0.25s;
+            transform: translateY(10px);
+            pointer-events: none;
+            z-index: 1000;
+            max-width: 320px;
+        }
+
+        #toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .45);
+            backdrop-filter: blur(4px);
+            z-index: 500;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.2s ease-out;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            padding: 22px 24px;
+            width: 460px;
+            max-width: 95vw;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, .18);
+            transform: scale(0.95);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        
+        .modal-overlay.open .modal {
+            transform: scale(1);
+        }
+
+        .modal h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        /* Dashboard chart */
+        .chart-container {
+            position: relative;
+            width: 100%;
+        }
+
+        /* GSTR table sub-colors */
+        .gstr-total {
+            font-weight: 600;
+            background: var(--surface2) !important;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border2);
+            border-radius: 3px;
+        }
+
+        /* Mobile Responsive Hamburger and Layout adjustments */
+        #menu-btn {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border2);
+            background: var(--surface2);
+            color: var(--text);
+            cursor: pointer;
+            font-size: 16px;
+            margin-right: 8px;
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 768px) {
+            #menu-btn {
+                display: inline-flex;
+            }
+            
+            #hdr {
+                padding: 0 12px;
+                gap: 8px;
+            }
+            
+            #hdr .logo {
+                font-size: 14px;
+            }
+            
+            #hdr .tagline {
+                display: none !important;
+            }
+            
+            #hdr .hdr-right .hdr-pill {
+                display: none !important;
+            }
+            
+            #body {
+                position: relative;
+            }
+            
+            #nav {
+                position: absolute;
+                left: -210px;
+                top: 0;
+                bottom: 0;
+                z-index: 999;
+                width: var(--nav-w);
+                height: 100%;
+                transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+                box-shadow: 4px 0 16px rgba(0,0,0,0.15);
+            }
+            
+            #nav.nav-open {
+                transform: translateX(210px);
+            }
+            
+            #main {
+                padding: 16px 14px;
+                width: 100%;
+                overflow-x: hidden;
+            }
+            
+            .metrics {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .grid-2, .grid-3 {
+                grid-template-columns: 1fr;
+            }
+            
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+            
+            .page-header .btn {
+                width: 100%;
+            }
+            
+            .table-wrap {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            
+            table {
+                min-width: 650px;
+            }
+            
+            /* Responsive Invoice creator columns */
+            .line-items-hdr {
+                display: none;
+            }
+            
+            .line-item-row {
+                grid-template-columns: 1fr;
+                gap: 8px;
+                border: 1px solid var(--border);
+                border-radius: var(--radius);
+                padding: 12px;
+                background: var(--surface);
+                margin-bottom: 12px;
+                position: relative;
+            }
+            
+            .line-item-row input,
+            .line-item-row select {
+                margin-bottom: 2px;
+            }
+            
+            .line-amt {
+                text-align: left;
+                font-weight: 600;
+                margin-top: 4px;
+            }
+            
+            .rm-btn {
+                position: absolute;
+                top: 8px;
+                right: 8px;
+                border-color: transparent;
+                background: transparent;
+            }
+        }
+
+        /* Print styles */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                font-size: 12px;
+            }
+            #shell {
+                display: block !important;
+                height: auto !important;
+                overflow: visible !important;
+            }
+            #hdr, #nav, #main > .page:not(.active), .btn, .tabs, .toolbar, #preview-wrap > div:first-child, #preview-wrap button {
+                display: none !important;
+            }
+            #main {
+                padding: 0 !important;
+                margin: 0 !important;
+                overflow: visible !important;
+                width: 100% !important;
+            }
+            .page.active {
+                display: block !important;
+                overflow: visible !important;
+            }
+            #preview-wrap {
+                display: block !important;
+                border: none !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+            }
+            .inv-preview {
+                border: none !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+<div id="shell">
+    <!-- HEADER -->
+    <header id="hdr">
+        <button id="menu-btn" onclick="toggleMobileNav()">☰</button>
+        <div class="logo"><em>▲</em>SteelFlow ERP</div>
+        <span class="tagline">TMT Supplier &amp; Wholesaler System</span>
+        <div class="hdr-right">
+            <!-- Theme Toggle -->
+            <button class="btn sm" id="theme-toggle" onclick="toggleTheme()" style="background:var(--surface2);border-radius:99px;">
+                <span id="theme-icon" style="margin-right:4px">☾</span> <span id="theme-text">Dark Mode</span>
+            </button>
+            <div class="hdr-pill"><div class="dot green"></div>Drive synced</div>
+            <div class="hdr-pill" id="hdr-reminder-pill"><div class="dot red"></div><span id="hdr-reminder-count">0</span> reminders due</div>
+            <div class="hdr-pill" id="hdr-gstr-pill"><div class="dot amber"></div>GSTR-1 in 8 days</div>
+        </div>
+    </header>
+    
+    <div id="body">
+        <!-- NAV -->
+        <nav id="nav">
+            <div class="nav-section">Overview</div>
+            <div class="nav-item active" onclick="goPage('dashboard',this)"><span class="icon">⊞</span>Dashboard</div>
+            
+            <div class="nav-section">Finance</div>
+            <div class="nav-item" onclick="goPage('gst',this)"><span class="icon">◻</span>GST Invoicing</div>
+            <div class="nav-item" onclick="goPage('reminders',this)"><span class="icon">◷</span>Payment Reminders <span class="count" id="sidebar-reminder-count">0</span></div>
+            <div class="nav-item" onclick="goPage('expenses',this)"><span class="icon">◈</span>Expenses</div>
+            
+            <div class="nav-section">Operations</div>
+            <div class="nav-item" onclick="goPage('customers',this)"><span class="icon">◉</span>Customers</div>
+            <div class="nav-item" onclick="goPage('inventory',this)"><span class="icon">◫</span>Godown &amp; Stock</div>
+            <div class="nav-item" onclick="goPage('purchases',this)"><span class="icon">◎</span>Purchases</div>
+            <div class="nav-item" onclick="goPage('deliveries',this)"><span class="icon">🚚</span>Delivery Challans</div>
+            
+            <div class="nav-section">Analytics</div>
+            <div class="nav-item" onclick="goPage('reports',this)"><span class="icon">◑</span>Reports &amp; Analysis</div>
+            
+            <div class="nav-bottom">
+                <div class="nav-biz">
+                    <div class="name">SteelFlow Tamil Nadu</div>
+                    <div class="gstin">GSTIN: 33AABCS1234Z1Z5</div>
+                </div>
+            </div>
+        </nav>
+        
+        <!-- MAIN -->
+        <main id="main" onclick="closeMobileNavOnOutsideClick()">
+            <!-- ═══ DASHBOARD ═══ -->
+            <div class="page active" id="page-dashboard">
+                <div class="page-header">
+                    <div>
+                        <h1>SteelFlow Dashboard</h1>
+                        <p>May 2026 — TMT bar sales &amp; outstanding balances</p>
+                    </div>
+                </div>
+                
+                <!-- Daily TMT Rate Board (B2B Steel Market Highlight) -->
+                <div class="card" style="background:linear-gradient(135deg, var(--green-bg), var(--surface)); border-color:rgba(26,158,110,0.25)">
+                    <div class="card-title" style="color:var(--green-text); font-weight:600; margin-bottom:6px">
+                        <span class="icon">📈</span> Daily TMT Steel Market Rates (Tamil Nadu)
+                    </div>
+                    <div style="font-size:11px; color:var(--text2); margin-bottom:12px">Updated: Today, 8:00 AM | Price per Ton (Excl. GST)</div>
+                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap:10px">
+                        <div style="background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:8px; text-align:center">
+                            <div style="font-size:10px; color:var(--text3); font-weight:500">8mm TMT</div>
+                            <div style="font-size:14px; font-weight:600; color:var(--text); margin-top:2px">₹52,000</div>
+                        </div>
+                        <div style="background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:8px; text-align:center">
+                            <div style="font-size:10px; color:var(--text3); font-weight:500">10mm TMT</div>
+                            <div style="font-size:14px; font-weight:600; color:var(--text); margin-top:2px">₹52,000</div>
+                        </div>
+                        <div style="background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:8px; text-align:center">
+                            <div style="font-size:10px; color:var(--text3); font-weight:500">12mm TMT</div>
+                            <div style="font-size:14px; font-weight:600; color:var(--text); margin-top:2px">₹51,500</div>
+                        </div>
+                        <div style="background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:8px; text-align:center">
+                            <div style="font-size:10px; color:var(--text3); font-weight:500">16mm TMT</div>
+                            <div style="font-size:14px; font-weight:600; color:var(--text); margin-top:2px">₹51,500</div>
+                        </div>
+                        <div style="background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:8px; text-align:center">
+                            <div style="font-size:10px; color:var(--text3); font-weight:500">20mm TMT</div>
+                            <div style="font-size:14px; font-weight:600; color:var(--text); margin-top:2px">₹51,500</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="metrics">
+                    <div class="metric">
+                        <div class="m-label">Today Sales (Tons)</div>
+                        <div class="m-val" id="dash-tons">0.0T</div>
+                        <div class="m-delta up">Tons dispatched</div>
+                    </div>
+                    <div class="metric">
+                        <div class="m-label">Monthly Revenue</div>
+                        <div class="m-val" id="dash-revenue">₹0</div>
+                        <div class="m-delta up">↑ 14% vs April</div>
+                    </div>
+                    <div class="metric">
+                        <div class="m-label">GST Collected</div>
+                        <div class="m-val" id="dash-gst">₹0</div>
+                        <div class="m-delta neutral">18% HSN 7214</div>
+                    </div>
+                    <div class="metric">
+                        <div class="m-label">Outstanding Amount</div>
+                        <div class="m-val" id="dash-outstanding" style="color:var(--red)">₹0</div>
+                        <div class="m-delta down" id="dash-outstanding-count">0 credits</div>
+                    </div>
+                    <div class="metric">
+                        <div class="m-label">Stock Value (Yard)</div>
+                        <div class="m-val" id="dash-stock-val">₹0</div>
+                        <div class="m-delta neutral" id="dash-stock-tons">0 Tons left</div>
+                    </div>
+                    <div class="metric">
+                        <div class="m-label">ITC Claimable</div>
+                        <div class="m-val" id="dash-itc">₹0</div>
+                        <div class="m-delta neutral">Purchases offset</div>
+                    </div>
+                </div>
+                
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-title"><span class="icon">◑</span>TMT Steel Sales by Size</div>
+                        <div id="dash-rev-by-service-list">
+                            <!-- Dynamic render -->
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title"><span class="icon">◻</span>GST Summary (May 2026)</div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+                            <div style="background:var(--surface2);border-radius:var(--radius);padding:10px 12px">
+                                <div style="font-size:11px;color:var(--text3);margin-bottom:4px">CGST collected</div>
+                                <div style="font-size:18px;font-weight:600" id="dash-cgst">₹0</div>
+                            </div>
+                            <div style="background:var(--surface2);border-radius:var(--radius);padding:10px 12px">
+                                <div style="font-size:11px;color:var(--text3);margin-bottom:4px">SGST collected</div>
+                                <div style="font-size:18px;font-weight:600" id="dash-sgst">₹0</div>
+                            </div>
+                            <div style="background:var(--green-bg);border-radius:var(--radius);padding:10px 12px">
+                                <div style="font-size:11px;color:var(--green-text);margin-bottom:4px">ITC available</div>
+                                <div style="font-size:18px;font-weight:600;color:var(--green)" id="dash-itc-available">₹0</div>
+                            </div>
+                            <div style="background:var(--red-bg);border-radius:var(--radius);padding:10px 12px">
+                                <div style="font-size:11px;color:var(--red-text);margin-bottom:4px">Net payable</div>
+                                <div style="font-size:18px;font-weight:600;color:var(--red)" id="dash-net-payable">₹0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title"><span class="icon">◷</span>Alerts &amp; Actions Needed</div>
+                    <div id="dash-alerts-list">
+                        <!-- Dynamic render -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- ═══ GST INVOICING ═══ -->
+            <div class="page" id="page-gst">
+                <div class="page-header">
+                    <div>
+                        <h1>GST Billing</h1>
+                        <p>Generate B2B GST-compliant steel invoices (HSN 7214) instantly</p>
+                    </div>
+                </div>
+                
+                <div class="tabs">
+                    <div class="tab-btn active" onclick="switchTab('gst','create',this)">Create invoice</div>
+                    <div class="tab-btn" onclick="switchTab('gst','list',this)">Invoice list</div>
+                    <div class="tab-btn" onclick="switchTab('gst','gstr',this)">GSTR returns</div>
+                </div>
+                
+                <!-- Create invoice tab -->
+                <div class="tab-pane active" id="gst-tab-create">
+                    <div class="grid-2" style="margin-bottom:14px">
+                        <div>
+                            <div class="card" style="margin-bottom:14px">
+                                <div class="card-title"><span class="icon">◈</span>Supplier Details</div>
+                                <div style="font-size:14px;font-weight:600;margin-bottom:4px">SteelFlow Solutions</div>
+                                <div style="font-size:12px;color:var(--text2);line-height:1.8">
+                                    GSTIN: <span style="font-family:'DM Mono',monospace">33AABCS1234Z1Z5</span><br>
+                                    102, Madurai bypass road, Trichy yard, Tamil Nadu<br>
+                                    Ph: 0431-255-8830 | billing@steelflow.in
+                                </div>
+                            </div>
+                            
+                            <div class="card">
+                                <div class="card-title"><span class="icon">◉</span>Bill to (customer)</div>
+                                <div class="form-grid">
+                                    <div class="field">
+                                        <label>Customer name *</label>
+                                        <input id="cust-name" placeholder="Type or select steel dealer..." list="customer-datalist" onchange="onCustomerSelect()" oninput="calcGST()">
+                                        <datalist id="customer-datalist"></datalist>
+                                    </div>
+                                    <div class="field">
+                                        <label>GSTIN (B2B)</label>
+                                        <input id="cust-gstin" placeholder="33AABCV5555Z1Z3" oninput="calcGST()" style="font-family:'DM Mono',monospace;font-size:12px">
+                                    </div>
+                                </div>
+                                <div class="form-grid">
+                                    <div class="field">
+                                        <label>State / Supply type</label>
+                                        <select id="cust-state" onchange="calcGST()">
+                                            <option value="intra">Tamil Nadu (Intra-state → CGST+SGST)</option>
+                                            <option value="inter">Out of State (Inter-state → IGST)</option>
+                                        </select>
+                                    </div>
+                                    <div class="field">
+                                        <label>Place of supply</label>
+                                        <input id="pos" placeholder="Trichy, Tamil Nadu">
+                                    </div>
+                                </div>
+                                <div class="form-grid">
+                                    <div class="field" style="grid-column:1/-1">
+                                        <label>Billing address</label>
+                                        <textarea id="cust-addr" placeholder="Yard / Store address, State, PIN" rows="2"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-title"><span class="icon">◻</span>Invoice parameters</div>
+                            <div class="form-grid">
+                                <div class="field">
+                                    <label>Invoice number</label>
+                                    <input id="inv-no" value="INV-3009" style="font-family:'DM Mono',monospace">
+                                </div>
+                                <div class="field">
+                                    <label>Invoice date</label>
+                                    <input type="date" id="inv-date">
+                                </div>
+                            </div>
+                            <div class="form-grid">
+                                <div class="field">
+                                    <label>Due date</label>
+                                    <input type="date" id="due-date">
+                                </div>
+                                <div class="field">
+                                    <label>HSN code</label>
+                                    <input id="hsn" value="7214" oninput="calcGST()" style="font-family:'DM Mono',monospace">
+                                </div>
+                            </div>
+                            <div class="form-grid">
+                                <div class="field">
+                                    <label>GST rate</label>
+                                    <select id="gst-rate" onchange="calcGST()">
+                                        <option value="18" selected>18% GST (TMT reinforcing bars)</option>
+                                        <option value="12">12% GST</option>
+                                        <option value="5">5% GST</option>
+                                        <option value="0">0% GST</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label>Credit terms</label>
+                                    <select id="pay-terms">
+                                        <option>Due on receipt</option>
+                                        <option selected>Net 15</option>
+                                        <option>Net 30</option>
+                                        <option>Net 45</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="sep"></div>
+                            <div style="font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px">TMT Bar Line Items</div>
+                            
+                            <div class="line-items-hdr">
+                                <span>TMT Steel Size</span>
+                                <span>Weight (Tons)</span>
+                                <span>Rate / Ton (₹)</span>
+                                <span>Disc %</span>
+                                <span style="text-align:right">Total</span>
+                                <span></span>
+                            </div>
+                            <div id="line-items"></div>
+                            <button class="btn sm" style="margin-top:6px" onclick="addLine()">+Add TMT size</button>
+                            
+                            <div class="gst-box" id="gst-summary">
+                                <div class="gst-row-item">
+                                    <span>Subtotal (taxable value)</span>
+                                    <span id="s-sub">₹0</span>
+                                </div>
+                                <div class="gst-row-item" id="cgst-row">
+                                    <span>CGST (9%)</span>
+                                    <span id="s-cgst">₹0</span>
+                                </div>
+                                <div class="gst-row-item" id="sgst-row">
+                                    <span>SGST (9%)</span>
+                                    <span id="s-sgst">₹0</span>
+                                </div>
+                                <div class="gst-row-item" id="igst-row" style="display:none">
+                                    <span>IGST (18%)</span>
+                                    <span id="s-igst">₹0</span>
+                                </div>
+                                <div class="gst-row-item" id="disc-row" style="display:none">
+                                    <span>Total discount</span>
+                                    <span id="s-disc" style="color:var(--green)"></span>
+                                </div>
+                                <div class="gst-row-item total">
+                                    <span>Total payable</span>
+                                    <span id="s-total">₹0</span>
+                                </div>
+                            </div>
+                            
+                            <div style="display:flex;gap:8px;margin-top:12px">
+                                <button class="btn primary" onclick="createInvoice()">✓ Save &amp; Print B2B Invoice</button>
+                                <button class="btn info" onclick="previewInvoice()">⊡ Preview</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Preview box -->
+                    <div id="preview-wrap" style="display:none">
+                        <div style="font-size:13px;font-weight:500;color:var(--text2);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between">
+                            Invoice preview 
+                            <button class="btn sm" onclick="document.getElementById('preview-wrap').style.display='none'">✕ Close</button>
+                        </div>
+                        <div class="inv-preview" id="preview-content"></div>
+                        <div style="display:flex;gap:8px;margin-top:12px">
+                            <button class="btn primary" onclick="createInvoice()">✓ Confirm &amp; Save</button>
+                            <button class="btn" onclick="window.print()">⊡ Print / PDF</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Invoice list tab -->
+                <div class="tab-pane" id="gst-tab-list">
+                    <div class="toolbar">
+                        <input placeholder="Search invoices…" oninput="filterTable('inv-list-body',this.value)">
+                        <select id="filter-inv-status" onchange="filterInvoicesByStatus(this.value)">
+                            <option value="All">All statuses</option>
+                            <option value="Paid">Paid</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Overdue">Overdue</option>
+                        </select>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Invoice #</th>
+                                <th>Customer</th>
+                                <th>Steel Size / HSN</th>
+                                <th>Weight (Tons)</th>
+                                <th>Taxable</th>
+                                <th>GST</th>
+                                <th>Total</th>
+                                <th>Due Date</th>
+                                <th>Status</th>
+                                <th style="text-align:right">Action</th>
+                            </tr>
+                            </thead>
+                            <tbody id="inv-list-body">
+                                <!-- Dynamic render -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- GSTR tab -->
+                <div class="tab-pane" id="gst-tab-gstr">
+                    <div class="metrics">
+                        <div class="metric">
+                            <div class="m-label">GSTR-1 status</div>
+                            <div class="m-val">Pending</div>
+                            <div class="m-delta down">Due in 8 days</div>
+                        </div>
+                        <div class="metric">
+                            <div class="m-label">GSTR-3B status</div>
+                            <div class="m-val">Pending</div>
+                            <div class="m-delta neutral">20 Jun deadline</div>
+                        </div>
+                        <div class="metric">
+                            <div class="m-label">Steel ITC claimable</div>
+                            <div class="m-val" id="gstr-itc">₹0</div>
+                            <div class="m-delta up">From wholesale purchases</div>
+                        </div>
+                        <div class="metric">
+                            <div class="m-label">Net GST payable</div>
+                            <div class="m-val" id="gstr-net-payable" style="color:var(--red)">₹0</div>
+                            <div class="m-delta down">Reconciliation offset</div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title"><span class="icon">◻</span>GSTR-1 — steel outward supplies (May 2026)</div>
+                        <div class="table-wrap" style="margin-bottom:0;border:none;border-radius:0">
+                            <table>
+                                <thead>
+                                <tr>
+                                    <th>HSN/SAC</th>
+                                    <th>Description</th>
+                                    <th>Invoices</th>
+                                    <th>Taxable value</th>
+                                    <th>Rate</th>
+                                    <th>CGST</th>
+                                    <th>SGST</th>
+                                    <th>IGST</th>
+                                    <th>Total tax</th>
+                                </tr>
+                                </thead>
+                                <tbody id="gstr1-body">
+                                    <!-- Dynamic render -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div style="display:flex;gap:8px;margin-top:14px">
+                            <button class="btn primary" onclick="toast('GSTR-1 compiled for GSTIN portal export ✓')">Export JSON for GST portal</button>
+                            <button class="btn" onclick="toast('Reconciling purchases ledger with GSTR-2B ✓')">Reconcile GSTR-2B</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- ═══ PAYMENT REMINDERS ═══ -->
+            <div class="page" id="page-reminders">
+                <div class="page-header">
+                    <div>
+                        <h1>Payment reminders</h1>
+                        <p>Track pending collections and generate B2B credit reminder followups</p>
+                    </div>
+                </div>
+                
+                <div class="tabs">
+                    <div class="tab-btn active" onclick="switchTab('rem','queue',this)">Reminder queue</div>
+                    <div class="tab-btn" onclick="switchTab('rem','settings',this)">Reminder automation templates</div>
+                    <div class="tab-btn" onclick="switchTab('rem','history',this)">Sent history</div>
+                </div>
+                
+                <div class="tab-pane active" id="rem-tab-queue">
+                    <div class="metrics">
+                        <div class="metric">
+                            <div class="m-label">Overdue credits</div>
+                            <div class="m-val" style="color:var(--red)" id="rem-metric-overdue">0</div>
+                            <div class="m-delta down">Remind now</div>
+                        </div>
+                        <div class="metric">
+                            <div class="m-label">Due today</div>
+                            <div class="m-val" style="color:var(--amber)" id="rem-metric-today">0</div>
+                            <div class="m-delta down">Send today</div>
+                        </div>
+                        <div class="metric">
+                            <div class="m-label">Upcoming (7d)</div>
+                            <div class="m-val" style="color:var(--blue)" id="rem-metric-upcoming">0</div>
+                            <div class="m-delta neutral">Scheduled</div>
+                        </div>
+                        <div class="metric">
+                            <div class="m-label">Auto reminders dispatched</div>
+                            <div class="m-val">14</div>
+                            <div class="m-delta up">Tamil Nadu dealers</div>
+                        </div>
+                    </div>
+                    
+                    <div id="reminders-list-container">
+                        <!-- Dynamic render -->
+                    </div>
+                    
+                    <div style="margin-top:8px" id="rem-send-all-btn-wrap">
+                        <button class="btn primary" onclick="sendAllOverdue()">Dispatch WhatsApp reminders to all overdue dealers</button>
+                    </div>
+                </div>
+                
+                <div class="tab-pane" id="rem-tab-settings">
+                    <div class="card">
+                        <div class="card-title"><span class="icon">◈</span>Credit Followup Levels</div>
+                        <div class="table-wrap" style="border:none;border-radius:0;margin-bottom:0">
+                            <table>
+                                <thead>
+                                <tr>
+                                    <th>Trigger</th>
+                                    <th>Template Name</th>
+                                    <th>Channel</th>
+                                    <th>Status</th>
+                                    <th></th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr>
+                                    <td>3 days before due</td>
+                                    <td>Friendly TMT balance invoice alert</td>
+                                    <td>WhatsApp</td>
+                                    <td><span class="badge green">Active</span></td>
+                                    <td><button class="btn sm" onclick="toast('Rule edited ✓')">Edit</button></td>
+                                </tr>
+                                <tr>
+                                    <td>Due date (day 0)</td>
+                                    <td>Dealer payment due today</td>
+                                    <td>WhatsApp + SMS</td>
+                                    <td><span class="badge green">Active</span></td>
+                                    <td><button class="btn sm" onclick="toast('Rule edited ✓')">Edit</button></td>
+                                </tr>
+                                <tr>
+                                    <td>3 days overdue</td>
+                                    <td>1st Steel credit overdue alert</td>
+                                    <td>WhatsApp</td>
+                                    <td><span class="badge green">Active</span></td>
+                                    <td><button class="btn sm" onclick="toast('Rule edited ✓')">Edit</button></td>
+                                </tr>
+                                <tr>
+                                    <td>7 days overdue</td>
+                                    <td>2nd Steel credit overdue notice</td>
+                                    <td>WhatsApp + Email</td>
+                                    <td><span class="badge green">Active</span></td>
+                                    <td><button class="btn sm" onclick="toast('Rule edited ✓')">Edit</button></td>
+                                </tr>
+                                <tr>
+                                    <td>15 days overdue</td>
+                                    <td>Final commercial notice</td>
+                                    <td>WhatsApp + SMS</td>
+                                    <td><span class="badge green">Active</span></td>
+                                    <td><button class="btn sm" onclick="toast('Rule edited ✓')">Edit</button></td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title"><span class="icon">◻</span>WhatsApp template — 1st Steel credit overdue alert</div>
+                        <div style="background:var(--surface2);border-radius:var(--radius);padding:14px 16px;font-size:13px;line-height:1.9;color:var(--text2)">
+                            Dear <strong>[CUSTOMER NAME]</strong>,<br><br>
+                            This is a friendly reminder from <strong>SteelFlow Solutions</strong> regarding your outstanding payment for Invoice <strong>[INV-NO]</strong> (Steel HSN 7214) of ₹<strong>[AMOUNT]</strong> which was due on <strong>[DUE DATE]</strong>.<br><br>
+                            Please arrange for a bank transfer or UPI payment today to avoid credit limit holds on your next TMT orders.<br><br>
+                            Bank: State Bank of India<br>
+                            A/C: 12345678901 (IFSC: SBIN0001234)<br><br>
+                            Thank you for your business!
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-pane" id="rem-tab-history">
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Date sent</th>
+                                <th>Steel Dealer</th>
+                                <th>Invoice</th>
+                                <th>Level</th>
+                                <th>Channel</th>
+                                <th>Outcome</th>
+                            </tr>
+                            </thead>
+                            <tbody id="reminders-history-body">
+                                <!-- Dynamic render -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- ═══ EXPENSES ═══ -->
+            <div class="page" id="page-expenses">
+                <div class="page-header">
+                    <div>
+                        <h1>Expenses &amp; Finance</h1>
+                        <p>Track Godown rents, yard electricity, and transport vehicle diesel costs</p>
+                    </div>
+                </div>
+                
+                <div class="metrics">
+                    <div class="metric">
+                        <div class="m-label">Total Expenses</div>
+                        <div class="m-val" id="exp-metric-total">₹0</div>
+                    </div>
+                    <div class="metric">
+                        <div class="m-label">GST paid (ITC)</div>
+                        <div class="m-val" id="exp-metric-itc" style="color:var(--green)">₹0</div>
+                        <div class="m-delta up">Claimable</div>
+                    </div>
+                    <div class="metric">
+                        <div class="m-label">Net cost</div>
+                        <div class="m-val" id="exp-metric-net">₹0</div>
+                    </div>
+                    <div class="metric">
+                        <div class="m-label">Yard Rents / Salaries</div>
+                        <div class="m-val" id="exp-metric-salaries">₹0</div>
+                        <div class="m-delta neutral" id="exp-metric-salaries-pct">0% of total</div>
+                    </div>
+                </div>
+                
+                <div class="toolbar">
+                    <input placeholder="Search expenses…" oninput="filterTable('exp-body',this.value)">
+                    <button class="btn primary" onclick="openModal('expense')">+Add expense</button>
+                </div>
+                
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Category</th>
+                            <th>Description</th>
+                            <th>Amount</th>
+                            <th>GST paid</th>
+                            <th>ITC eligible</th>
+                            <th>Paid by</th>
+                            <th style="text-align:right">Action</th>
+                        </tr>
+                        </thead>
+                        <tbody id="exp-body">
+                            <!-- Dynamic render -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- ═══ CUSTOMERS ═══ -->
+            <div class="page" id="page-customers">
+                <div class="page-header">
+                    <div>
+                        <h1>Steel Dealers &amp; Customers</h1>
+                        <p>Manage builder records, commercial dealer GSTINs, and credit outstanding balances</p>
+                    </div>
+                </div>
+                
+                <div class="toolbar">
+                    <input placeholder="Search dealers…" oninput="filterTable('cust-body',this.value)">
+                    <button class="btn primary" onclick="openModal('customer')">+Add customer</button>
+                </div>
+                
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>GSTIN</th>
+                            <th>Segment</th>
+                            <th>Phone</th>
+                            <th>Total billed</th>
+                            <th>Outstanding</th>
+                            <th>Status</th>
+                        </tr>
+                        </thead>
+                        <tbody id="cust-body">
+                            <!-- Dynamic render -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- ═══ GODOWN & STOCK ═══ -->
+            <div class="page" id="page-inventory">
+                <div class="page-header">
+                    <div>
+                        <h1>Godown &amp; Stock Management</h1>
+                        <p>Track live TMT reinforcement bar stocks (8mm - 20mm) by Godown location</p>
+                    </div>
+                </div>
+                
+                <div class="toolbar">
+                    <input placeholder="Search TMT sizes…" oninput="filterTable('stock-body',this.value)">
+                    <button class="btn primary" onclick="openModal('inventory')">+Add new stock</button>
+                </div>
+                
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>TMT Steel size</th>
+                            <th>Category</th>
+                            <th>In stock (Tons)</th>
+                            <th>Min qty (Tons)</th>
+                            <th>Cost per Ton</th>
+                            <th>Total value</th>
+                            <th>Godown Location</th>
+                            <th>Status</th>
+                            <th style="text-align:right">Action</th>
+                        </tr>
+                        </thead>
+                        <tbody id="stock-body">
+                            <!-- Dynamic render -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- ═══ PURCHASES ═══ -->
+            <div class="page" id="page-purchases">
+                <div class="page-header">
+                    <div>
+                        <h1>Purchases &amp; Suppliers</h1>
+                        <p>Track wholesale TMT purchases from manufacturers (SAIL, JSW, Tata Steel)</p>
+                    </div>
+                </div>
+                
+                <div class="toolbar">
+                    <input placeholder="Search purchases…" oninput="filterTable('po-body',this.value)">
+                    <button class="btn primary" onclick="openModal('purchase')">+New PO</button>
+                </div>
+                
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>PO #</th>
+                            <th>Supplier</th>
+                            <th>Materials Ordered</th>
+                            <th>Taxable</th>
+                            <th>GST (18%)</th>
+                            <th>Total</th>
+                            <th>Due date</th>
+                            <th>Status</th>
+                            <th style="text-align:right">Action</th>
+                        </tr>
+                        </thead>
+                        <tbody id="po-body">
+                            <!-- Dynamic render -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ═══ DELIVERY CHALLANS (Module 7) ═══ -->
+            <div class="page" id="page-deliveries">
+                <div class="page-header">
+                    <div>
+                        <h1>Delivery Challans</h1>
+                        <p>Manage dispatches, delivery drivers, and vehicle status</p>
+                    </div>
+                    <button class="btn primary" onclick="openModal('delivery')">+Create Challan</button>
+                </div>
+                
+                <div class="toolbar">
+                    <input placeholder="Search challans or vehicles…" oninput="filterTable('delivery-body',this.value)">
+                </div>
+                
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Challan #</th>
+                            <th>Customer</th>
+                            <th>Materials &amp; Tonnage</th>
+                            <th>Vehicle #</th>
+                            <th>Driver</th>
+                            <th>Driver Phone</th>
+                            <th>Dispatch date</th>
+                            <th>Status</th>
+                            <th style="text-align:right">Action</th>
+                        </tr>
+                        </thead>
+                        <tbody id="delivery-body">
+                            <!-- Dynamic render -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- ═══ REPORTS ═══ -->
+            <div class="page" id="page-reports">
+                <div class="page-header">
+                    <div>
+                        <h1>Reports &amp; Analytics</h1>
+                        <p>SteelFlow business intelligence — B2B outstanding &amp; HSN compliance</p>
+                    </div>
+                </div>
+                
+                <div class="metrics">
+                    <div class="metric">
+                        <div class="m-label">Gross revenue</div>
+                        <div class="m-val" id="rep-gross-revenue">₹0</div>
+                        <div class="m-delta up">↑ 14% vs Apr</div>
+                    </div>
+                    <div class="metric">
+                        <div class="m-label">Total expenses</div>
+                        <div class="m-val" id="rep-total-expenses">₹0</div>
+                        <div class="m-delta down">↑ 8% vs Apr</div>
+                    </div>
+                    <div class="metric">
+                        <div class="m-label">Net profit</div>
+                        <div class="m-val" id="rep-net-profit">₹0</div>
+                        <div class="m-delta up" id="rep-net-profit-margin">0% margin</div>
+                    </div>
+                    <div class="metric">
+                        <div class="m-label">Collection rate</div>
+                        <div class="m-val" id="rep-collection-rate">0%</div>
+                        <div class="m-delta down" id="rep-outstanding-count">0 outstanding</div>
+                    </div>
+                    <div class="metric">
+                        <div class="m-label">GST collected</div>
+                        <div class="m-val" id="rep-gst-collected">₹0</div>
+                    </div>
+                    <div class="metric">
+                        <div class="m-label">GST net payable</div>
+                        <div class="m-val" id="rep-gst-payable">₹0</div>
+                        <div class="m-delta down">After ITC offset</div>
+                    </div>
+                </div>
+                
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-title">TMT Steel size breakdown (May 2026)</div>
+                        <div class="chart-container" style="height:220px">
+                            <canvas id="revChart" role="img" aria-label="Doughnut chart for steel size breakdown"></canvas>
+                        </div>
+                        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:12px;color:var(--text2)" id="rep-revChart-legend">
+                            <!-- Dynamic Legend -->
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title">Customer outstanding concentration</div>
+                        <div class="chart-container" style="height:220px">
+                            <canvas id="custChart" role="img" aria-label="Bar chart showing customer concentrations"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">GST compliance &amp; financial health</div>
+                    <div class="grid-3" style="margin-bottom:0">
+                        <div class="score-item">
+                            <div style="font-size:12px;color:var(--text2);margin-bottom:4px">Filing readiness</div>
+                            <div class="score-num" style="color:var(--green)" id="rep-score-filing">0%</div>
+                            <div class="score-bar"><div class="score-fill" style="width:0%;background:var(--green)" id="rep-score-filing-bar"></div></div>
+                            <div style="font-size:11px;color:var(--text3)">GSTR-1 compiled</div>
+                        </div>
+                        <div class="score-item">
+                            <div style="font-size:12px;color:var(--text2);margin-bottom:4px">ITC utilization</div>
+                            <div class="score-num" style="color:var(--amber)" id="rep-score-itc">0%</div>
+                            <div class="score-bar"><div class="score-fill" style="width:0%;background:var(--amber)" id="rep-score-itc-bar"></div></div>
+                            <div style="font-size:11px;color:var(--text3)" id="rep-score-itc-detail">₹0 of ₹0 collected</div>
+                        </div>
+                        <div class="score-item">
+                            <div style="font-size:12px;color:var(--text2);margin-bottom:4px">GSTIN coverage</div>
+                            <div class="score-num" style="color:var(--amber)" id="rep-score-coverage">0%</div>
+                            <div class="score-bar"><div class="score-fill" style="width:0%;background:var(--amber)" id="rep-score-coverage-bar"></div></div>
+                            <div style="font-size:11px;color:var(--text3)" id="rep-score-coverage-detail">0 B2B registered</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">Key insights &amp; recommendations</div>
+                    <div id="reports-insights-list">
+                        <!-- Dynamic insights -->
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">Priority action plan</div>
+                    <div id="reports-priorities-list">
+                        <!-- Dynamic priority action list -->
+                    </div>
+                </div>
+                
+                <div style="display:flex;gap:8px;margin-bottom: 20px">
+                    <button class="btn primary" onclick="toast('Full report exported to Drive ✓')">Export to Google Drive</button>
+                    <button class="btn" onclick="window.print()">Print / Save PDF</button>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- MODALS -->
+<!-- 1. Add Customer Modal -->
+<div class="modal-overlay" id="modal-customer" onclick="closeModalOnBackdrop(event, 'customer')">
+    <div class="modal">
+        <h3>Add New Customer (Dealer / Builder)</h3>
+        <form id="form-customer" onsubmit="event.preventDefault(); saveNewCustomer()">
+            <div class="form-grid">
+                <div class="field">
+                    <label>Customer Name *</label>
+                    <input id="mc-name" required placeholder="Vasanth Builders">
+                </div>
+                <div class="field">
+                    <label>GSTIN</label>
+                    <input id="mc-gstin" placeholder="33AABCV5555Z1Z3" style="font-family:'DM Mono',monospace;text-transform:uppercase">
+                </div>
+            </div>
+            <div class="form-grid">
+                <div class="field">
+                    <label>Segment</label>
+                    <select id="mc-segment">
+                        <option value="Construction">Construction</option>
+                        <option value="Retail Dealer">Retail Dealer</option>
+                        <option value="Infrastructure">Infrastructure</option>
+                        <option value="Sub-contractor">Sub-contractor</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Phone *</label>
+                    <input id="mc-phone" required placeholder="98401-55231">
+                </div>
+            </div>
+            <div class="form-grid">
+                <div class="field" style="grid-column:1/-1">
+                    <label>Billing Address</label>
+                    <textarea id="mc-addr" placeholder="77, Poonamallee High Road, Chennai - 600107" rows="2"></textarea>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn" onclick="closeModal('customer')">Cancel</button>
+                <button type="submit" class="btn primary">Save Customer</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 2. Add Expense Modal -->
+<div class="modal-overlay" id="modal-expense" onclick="closeModalOnBackdrop(event, 'expense')">
+    <div class="modal">
+        <h3>Add Yard / Operational Expense</h3>
+        <form id="form-expense" onsubmit="event.preventDefault(); saveNewExpense()">
+            <div class="form-grid">
+                <div class="field">
+                    <label>Category *</label>
+                    <select id="me-cat">
+                        <option value="Transport / Diesel">Transport / Diesel</option>
+                        <option value="Yard Rent">Yard Rent</option>
+                        <option value="Yard Electricity">Yard Electricity</option>
+                        <option value="Salaries / Wages">Salaries / Wages</option>
+                        <option value="Supplies / Office">Supplies / Office</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Date *</label>
+                    <input type="date" id="me-date" required>
+                </div>
+            </div>
+            <div class="form-grid">
+                <div class="field">
+                    <label>Description *</label>
+                    <input id="me-desc" required placeholder="Diesel for transport truck">
+                </div>
+                <div class="field">
+                    <label>Paid By *</label>
+                    <select id="me-paidby">
+                        <option value="UPI">UPI</option>
+                        <option value="Bank transfer">Bank transfer</option>
+                        <option value="Cheque">Cheque</option>
+                        <option value="Cash">Cash</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-grid">
+                <div class="field">
+                    <label>Amount (₹) *</label>
+                    <input type="number" id="me-amount" required placeholder="12000">
+                </div>
+                <div class="field">
+                    <label>ITC Eligible *</label>
+                    <select id="me-itc">
+                        <option value="Yes">Yes (18% GST incl.)</option>
+                        <option value="No">No (Exempt / Nil)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn" onclick="closeModal('expense')">Cancel</button>
+                <button type="submit" class="btn primary">Save Expense</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 3. Add Stock Item Modal -->
+<div class="modal-overlay" id="modal-inventory" onclick="closeModalOnBackdrop(event, 'inventory')">
+    <div class="modal">
+        <h3>Add TMT Steel Size / Stock</h3>
+        <form id="form-inventory" onsubmit="event.preventDefault(); saveNewInventory()">
+            <div class="form-grid">
+                <div class="field">
+                    <label>TMT Steel Size *</label>
+                    <input id="mi-name" required placeholder="12mm TMT Steel Bar">
+                </div>
+                <div class="field">
+                    <label>Category *</label>
+                    <select id="mi-cat">
+                        <option value="TMT Bars">TMT Bars</option>
+                        <option value="Coils">Coils</option>
+                        <option value="Structural Steel">Structural Steel</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-grid">
+                <div class="field">
+                    <label>In Stock (Tons) *</label>
+                    <input type="number" step="0.01" id="mi-stock" required value="10.0" min="0">
+                </div>
+                <div class="field">
+                    <label>Min Qty Limit (Tons) *</label>
+                    <input type="number" step="0.1" id="mi-min" required value="5.0" min="0">
+                </div>
+            </div>
+            <div class="form-grid">
+                <div class="field">
+                    <label>Cost per Ton (₹) *</label>
+                    <input type="number" id="mi-cost" required placeholder="51500">
+                </div>
+                <div class="field">
+                    <label>Godown Location *</label>
+                    <select id="mi-godown">
+                        <option value="Chennai Yard">Chennai Yard</option>
+                        <option value="Trichy Yard">Trichy Yard</option>
+                        <option value="Madurai Outer Yard">Madurai Outer Yard</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn" onclick="closeModal('inventory')">Cancel</button>
+                <button type="submit" class="btn primary">Save Item</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 4. Create Purchase Order Modal -->
+<div class="modal-overlay" id="modal-purchase" onclick="closeModalOnBackdrop(event, 'purchase')">
+    <div class="modal">
+        <h3>Create Supplier Purchase Order</h3>
+        <form id="form-purchase" onsubmit="event.preventDefault(); saveNewPurchase()">
+            <div class="form-grid">
+                <div class="field">
+                    <label>Manufacturer / Supplier *</label>
+                    <input id="mp-supplier" required placeholder="JSW Steel Ltd">
+                </div>
+                <div class="field">
+                    <label>Materials &amp; Tonnage *</label>
+                    <input id="mp-items" required placeholder="12mm TMT Bar ×10 Tons">
+                </div>
+            </div>
+            <div class="form-grid">
+                <div class="field">
+                    <label>Taxable Value (₹) *</label>
+                    <input type="number" id="mp-taxable" required placeholder="515000" oninput="updateModalPurchaseTotal()">
+                </div>
+                <div class="field">
+                    <label>GST Rate *</label>
+                    <select id="mp-rate" onchange="updateModalPurchaseTotal()">
+                        <option value="18" selected>18% GST (TMT Steel)</option>
+                        <option value="12">12% GST</option>
+                        <option value="5">5% GST</option>
+                        <option value="0">0% GST</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-grid">
+                <div class="field">
+                    <label>Total PO Value (₹)</label>
+                    <input type="number" id="mp-total" readonly placeholder="607700" style="background:var(--surface2)">
+                </div>
+                <div class="field">
+                    <label>Due Date *</label>
+                    <input type="date" id="mp-due" required>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn" onclick="closeModal('purchase')">Cancel</button>
+                <button type="submit" class="btn primary">Create PO</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 5. Reminder Review Modal -->
+<div class="modal-overlay" id="modal-reminder" onclick="closeModalOnBackdrop(event, 'reminder')">
+    <div class="modal" style="width: 500px">
+        <h3>Review WhatsApp Credit Reminder</h3>
+        <div style="background:var(--surface2);border-radius:var(--radius);padding:14px 16px;font-size:13px;line-height:1.6;color:var(--text2);margin-bottom:12px">
+            <div style="margin-bottom:6px"><strong style="color:var(--text)">Subject:</strong> <span id="mrem-subject"></span></div>
+            <div class="sep" style="margin: 6px 0"></div>
+            <div id="mrem-body" style="white-space: pre-wrap; font-size:12px; line-height:1.6"></div>
+        </div>
+        <div class="modal-actions">
+            <button type="button" class="btn" onclick="closeModal('reminder')">Cancel</button>
+            <button type="button" class="btn primary" id="btn-send-email">✉ Send Email</button>
+            <button type="button" class="btn primary" id="btn-send-wa" style="background:#128c7e;border-color:#128c7e">● Send WhatsApp</button>
+        </div>
+    </div>
+</div>
+
+<!-- 6. Create Delivery Challan Modal (Module 7) -->
+<div class="modal-overlay" id="modal-delivery" onclick="closeModalOnBackdrop(event, 'delivery')">
+    <div class="modal">
+        <h3>Create Delivery Challan</h3>
+        <form id="form-delivery" onsubmit="event.preventDefault(); saveNewDelivery()">
+            <div class="form-grid">
+                <div class="field">
+                    <label>Customer Name *</label>
+                    <input id="mdel-customer" required placeholder="Vasanth Builders" list="customer-datalist">
+                </div>
+                <div class="field">
+                    <label>Vehicle Number *</label>
+                    <input id="mdel-vehicle" required placeholder="TN-07-BY-8832" style="text-transform:uppercase">
+                </div>
+            </div>
+            <div class="form-grid">
+                <div class="field">
+                    <label>Driver Name *</label>
+                    <input id="mdel-driver" required placeholder="Murugan">
+                </div>
+                <div class="field">
+                    <label>Driver Phone *</label>
+                    <input id="mdel-phone" required placeholder="98401-22990">
+                </div>
+            </div>
+            <div class="form-grid">
+                <div class="field" style="grid-column:1/-1">
+                    <label>Materials &amp; Tonnage *</label>
+                    <input id="mdel-items" required placeholder="12mm TMT Bar — 2.5 Tons">
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn" onclick="closeModal('delivery')">Cancel</button>
+                <button type="submit" class="btn primary">Dispatch Challan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+/* ── LOCAL-FIRST STEELFLOW DATABASE ENGINE ── */
+const DB = {
+    customers: [
+        { name: 'Vasanth Builders', gstin: '33AABCV5555Z1Z3', segment: 'Construction', phone: '98401-55231', address: '77, Poonamallee High Road, Chennai - 600107', placeOfSupply: 'Chennai, Tamil Nadu' },
+        { name: 'Trichy Steel House', gstin: '33AABCT9999Z1Z5', segment: 'Retail Dealer', phone: '94440-22100', address: '12, Cantonment, Trichy - 620001', placeOfSupply: 'Trichy, Tamil Nadu' },
+        { name: 'Siva Foundations', gstin: '33AABCS1111Z1Z8', segment: 'Construction', phone: '80125-88300', address: '45, Bypass Road, Madurai - 625016', placeOfSupply: 'Madurai, Tamil Nadu' },
+        { name: 'Selvam & Co', gstin: 'Unregistered', segment: 'Sub-contractor', phone: '99400-33445', address: '9, Salem Main Road, Salem - 636004', placeOfSupply: 'Salem, Tamil Nadu' },
+        { name: 'Kovai Infrastructure', gstin: '33AABCK8888Z1Z2', segment: 'Infrastructure', phone: '97890-44550', address: '102, Avinashi Road, Coimbatore - 641018', placeOfSupply: 'Coimbatore, Tamil Nadu' }
+    ],
+    invoices: [
+        { id: 'INV-3008', customer: 'Vasanth Builders', service: '12mm TMT Bar / 7214', taxable: 135593, gst: 24407, gstRate: 18, total: 160000, date: '2026-05-20', due: '2026-06-20', status: 'Paid', weight: 2.5 },
+        { id: 'INV-3007', customer: 'Trichy Steel House', service: '8mm TMT Bar / 7214', taxable: 203390, gst: 36610, gstRate: 18, total: 240000, date: '2026-05-18', due: '2026-06-17', status: 'Pending', weight: 4.5 },
+        { id: 'INV-3006', customer: 'Siva Foundations', service: '16mm TMT Bar / 7214', taxable: 76271, gst: 13729, gstRate: 18, total: 90000, date: '2026-05-15', due: '2026-06-14', status: 'Paid', weight: 1.7 },
+        { id: 'INV-3005', customer: 'Selvam & Co', service: '10mm TMT Bar / 7214', taxable: 101695, gst: 18305, gstRate: 18, total: 120000, date: '2026-05-10', due: '2026-06-09', status: 'Pending', weight: 2.2 },
+        { id: 'INV-3004', customer: 'Kovai Infrastructure', service: '20mm TMT Bar / 7214', taxable: 156780, gst: 28220, gstRate: 18, total: 185000, date: '2026-05-05', due: '2026-06-04', status: 'Overdue', weight: 3.4 }
+    ],
+    expenses: [
+        { date: '2026-05-15', cat: 'Yard Rent', desc: 'Trichy stockyard lease (May)', amount: 45000, gst: 0, itc: 'No', paidby: 'Bank transfer' },
+        { date: '2026-05-12', cat: 'Transport / Diesel', desc: 'Diesel for dispatch truck', amount: 15200, gst: 2736, itc: 'Yes', paidby: 'UPI' },
+        { date: '2026-05-10', cat: 'Yard Electricity', desc: 'High tension power lines invoice', amount: 9800, gst: 1764, itc: 'Yes', paidby: 'Cheque' },
+        { date: '2026-05-05', cat: 'Salaries / Wages', desc: 'Stockyard loaders overtime pay', amount: 18400, gst: 0, itc: 'No', paidby: 'Cash' }
+    ],
+    inventory: [
+        { name: '8mm TMT Steel Bar', cat: 'TMT Bars', stock: 18.5, min: 5.0, cost: 52000, godown: 'Chennai Yard' },
+        { name: '10mm TMT Steel Bar', cat: 'TMT Bars', stock: 22.0, min: 5.0, cost: 52000, godown: 'Chennai Yard' },
+        { name: '12mm TMT Steel Bar', cat: 'TMT Bars', stock: 4.2, min: 8.0, cost: 51500, godown: 'Trichy Yard' },
+        { name: '16mm TMT Steel Bar', cat: 'TMT Bars', stock: 15.0, min: 5.0, cost: 51500, godown: 'Chennai Yard' },
+        { name: '20mm TMT Steel Bar', cat: 'TMT Bars', stock: 3.5, min: 5.0, cost: 51500, godown: 'Trichy Yard' }
+    ],
+    purchases: [
+        { id: 'PO-501', supplier: 'JSW Steel Ltd', items: '12mm TMT Bar ×10 Tons', taxable: 515000, gst: 92700, gstRate: 18, total: 607700, due: '2026-05-25', status: 'Ordered' },
+        { id: 'PO-502', supplier: 'Tata Steel Trading', items: '20mm TMT Bar ×5 Tons', taxable: 257500, gst: 46350, gstRate: 18, total: 303850, due: '2026-05-19', status: 'Received' }
+    ],
+    deliveries: [
+        { id: 'CH-1008', customer: 'Vasanth Builders', vehicle: 'TN-07-BY-8832', driver: 'Murugan', phone: '98401-22990', status: 'Delivered', date: '2026-05-20', items: '12mm TMT Bar — 2.5 Tons' },
+        { id: 'CH-1007', customer: 'Trichy Steel House', vehicle: 'TN-45-AT-4211', driver: 'Karthik', phone: '94440-11223', status: 'Dispatched', date: '2026-05-18', items: '8mm TMT Bar — 4.5 Tons' },
+        { id: 'CH-1006', customer: 'Siva Foundations', vehicle: 'TN-59-C-9900', driver: 'Ramesh', phone: '80125-99882', status: 'Delivered', date: '2026-05-15', items: '16mm TMT Bar — 1.7 Tons' }
+    ],
+    settings: {
+        theme: 'light'
+    },
+    load() {
+        const stored = localStorage.getItem('serveflow_db');
+        if (stored) {
+            try {
+                const parsed = JSON.parse(stored);
+                Object.assign(this, parsed);
+            } catch (e) {
+                console.error("Error loading local DB", e);
+            }
+        }
+    },
+    save() {
+        const copy = {
+            customers: this.customers,
+            invoices: this.invoices,
+            expenses: this.expenses,
+            inventory: this.inventory,
+            purchases: this.purchases,
+            deliveries: this.deliveries,
+            settings: this.settings
+        };
+        localStorage.setItem('serveflow_db', JSON.stringify(copy));
+        renderAll();
+    }
+};
+
+/* ── Mobile Responsive Sidebar Drawer ── */
+function toggleMobileNav() {
+    const nav = document.getElementById('nav');
+    nav.classList.toggle('nav-open');
+}
+
+function closeMobileNavOnOutsideClick() {
+    if (window.innerWidth <= 768) {
+        document.getElementById('nav').classList.remove('nav-open');
+    }
+}
+
+/* ── UI Navigation & Tab Control ── */
+function goPage(id, el) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    
+    if (el) el.classList.add('active');
+    else {
+        document.querySelectorAll('.nav-item').forEach(n => {
+            if (n.getAttribute('onclick') && n.getAttribute('onclick').includes(`'${id}'`)) {
+                n.classList.add('active');
+            }
+        });
+    }
+
+    // Auto-close nav on mobile selection
+    if (window.innerWidth <= 768) {
+        document.getElementById('nav').classList.remove('nav-open');
+    }
+    
+    if (id === 'reports') initCharts();
+}
+
+function switchTab(grp, tab, el) {
+    const prefix = grp + '-tab-';
+    document.querySelectorAll('[id^="' + prefix + '"]').forEach(p => p.classList.remove('active'));
+    
+    const target = document.getElementById(prefix + tab);
+    if (target) target.classList.add('active');
+    
+    el.parentElement.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+}
+
+function filterTable(tbodyId, q) {
+    document.getElementById(tbodyId).querySelectorAll('tr').forEach(r => {
+        r.style.display = r.textContent.toLowerCase().includes(q.toLowerCase()) ? '' : 'none';
+    });
+}
+
+/* ── Toast Notifications ── */
+function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+/* ── Theme Switcher ── */
+function toggleTheme() {
+    const root = document.documentElement;
+    const isDark = root.classList.toggle('dark-theme');
+    
+    DB.settings.theme = isDark ? 'dark' : 'light';
+    localStorage.setItem('serveflow_db', JSON.stringify(DB));
+    
+    updateThemeUI(isDark);
+    
+    if (chartsInited) {
+        chartsInited = false;
+        initCharts();
+    }
+}
+
+function updateThemeUI(isDark) {
+    document.getElementById('theme-icon').textContent = isDark ? '☀' : '☾';
+    document.getElementById('theme-text').textContent = isDark ? 'Light Mode' : 'Dark Mode';
+}
+
+/* ── Modal Manager ── */
+function openModal(id) {
+    const overlay = document.getElementById('modal-' + id);
+    if (overlay) {
+        overlay.classList.add('open');
+        const dateInput = overlay.querySelector('input[type="date"]');
+        if (dateInput && !dateInput.value) {
+            dateInput.value = new Date().toISOString().split('T')[0];
+        }
+    }
+}
+
+function closeModal(id) {
+    const overlay = document.getElementById('modal-' + id);
+    if (overlay) {
+        overlay.classList.remove('open');
+        const form = overlay.querySelector('form');
+        if (form) form.reset();
+    }
+}
+
+function closeModalOnBackdrop(e, id) {
+    if (e.target === e.currentTarget) {
+        closeModal(id);
+    }
+}
+
+/* ── Formatters ── */
+function fmt(n) {
+    return '₹' + Math.round(n).toLocaleString('en-IN');
+}
+
+function fmtShort(n) {
+    if (n >= 100000) {
+        return '₹' + (n / 100000).toFixed(2) + 'L';
+    } else if (n >= 1000) {
+        return '₹' + (n / 1000).toFixed(1) + 'K';
+    }
+    return '₹' + n;
+}
+
+/* ── Invoice lines manager ── */
+let lineSeq = 0;
+
+function addLine() {
+    lineSeq++;
+    const id = 'li' + lineSeq;
+    const row = document.createElement('div');
+    row.className = 'line-item-row';
+    row.id = id;
+    row.innerHTML = `
+        <select required onchange="onTmtSizeSelect('${id}')" style="font-weight:500">
+            <option value="" disabled selected>Select size</option>
+            <option value="8mm TMT Steel Bar">8mm TMT Steel Bar</option>
+            <option value="10mm TMT Steel Bar">10mm TMT Steel Bar</option>
+            <option value="12mm TMT Steel Bar">12mm TMT Steel Bar</option>
+            <option value="16mm TMT Steel Bar">16mm TMT Steel Bar</option>
+            <option value="20mm TMT Steel Bar">20mm TMT Steel Bar</option>
+        </select>
+        <input type="number" step="0.01" placeholder="Weight (Tons)" required oninput="calcGST()" style="text-align: center">
+        <input type="number" placeholder="Rate per Ton (₹)" required oninput="calcGST()">
+        <input type="number" value="0" min="0" max="100" required oninput="calcGST()" style="text-align: center">
+        <span class="line-amt" id="amt-${id}">₹0</span>
+        <button type="button" class="rm-btn" onclick="removeLine('${id}')">✕</button>
+    `;
+    document.getElementById('line-items').appendChild(row);
+    calcGST();
+}
+
+function removeLine(id) {
+    const el = document.getElementById(id);
+    if (el) el.remove();
+    calcGST();
+}
+
+/* Auto fill Daily Market Rates per TMT selection */
+function onTmtSizeSelect(lineId) {
+    const row = document.getElementById(lineId);
+    if (!row) return;
+    
+    const size = row.querySelector('select').value;
+    const rateInput = row.querySelectorAll('input')[1];
+    
+    if (size.includes('8mm') || size.includes('10mm')) {
+        rateInput.value = 52000;
+    } else {
+        rateInput.value = 51500;
+    }
+    calcGST();
+}
+
+/* ── Invoice GST Calculations ── */
+function calcGST() {
+    let sub = 0;
+    let totalDisc = 0;
+
+    document.querySelectorAll('#line-items .line-item-row').forEach(row => {
+        const select = row.querySelector('select');
+        const ins = row.querySelectorAll('input');
+        if (ins.length < 3) return;
+        const weight = parseFloat(ins[0].value) || 0;
+        const rate = parseFloat(ins[1].value) || 0;
+        const disc = parseFloat(ins[2].value) || 0;
+        
+        const gross = weight * rate;
+        const discAmt = (gross * disc) / 100;
+        const net = gross - discAmt;
+        sub += net;
+        totalDisc += discAmt;
+        
+        const amtEl = row.querySelector('[id^="amt-"]');
+        if (amtEl) amtEl.textContent = fmt(net);
+    });
+
+    const rate = parseInt(document.getElementById('gst-rate').value) || 0;
+    const isInter = document.getElementById('cust-state').value === 'inter';
+    const gst = (sub * rate) / 100;
+    const total = sub + gst;
+
+    document.getElementById('s-sub').textContent = fmt(sub);
+    document.getElementById('s-total').textContent = fmt(total);
+
+    if (totalDisc > 0) {
+        document.getElementById('disc-row').style.display = '';
+        document.getElementById('s-disc').textContent = '− ' + fmt(totalDisc);
+    } else {
+        document.getElementById('disc-row').style.display = 'none';
+    }
+
+    if (isInter) {
+        document.getElementById('cgst-row').style.display = 'none';
+        document.getElementById('sgst-row').style.display = 'none';
+        document.getElementById('igst-row').style.display = '';
+        document.querySelector('#igst-row span:first-child').textContent = 'IGST (' + rate + '%)';
+        document.getElementById('s-igst').textContent = fmt(gst);
+    } else {
+        document.getElementById('cgst-row').style.display = '';
+        document.getElementById('sgst-row').style.display = '';
+        document.getElementById('igst-row').style.display = 'none';
+        document.querySelector('#cgst-row span:first-child').textContent = 'CGST (' + (rate / 2) + '%)';
+        document.querySelector('#sgst-row span:first-child').textContent = 'SGST (' + (rate / 2) + '%)';
+        document.getElementById('s-cgst').textContent = fmt(gst / 2);
+        document.getElementById('s-sgst').textContent = fmt(gst / 2);
+    }
+}
+
+/* ── Customer Autocomplete in Invoice Tab ── */
+function onCustomerSelect() {
+    const nameVal = document.getElementById('cust-name').value;
+    const cust = DB.customers.find(c => c.name.toLowerCase() === nameVal.toLowerCase());
+    if (cust) {
+        document.getElementById('cust-gstin').value = cust.gstin !== 'Unregistered' ? cust.gstin : '';
+        document.getElementById('cust-state').value = (cust.gstin.startsWith('33') || cust.gstin === 'Unregistered') ? 'intra' : 'inter';
+        document.getElementById('pos').value = cust.placeOfSupply || '';
+        document.getElementById('cust-addr').value = cust.address || '';
+        calcGST();
+    }
+}
+
+/* ── Modal Helpers for Auto calculation ── */
+function updateModalPurchaseTotal() {
+    const taxable = parseFloat(document.getElementById('mp-taxable').value) || 0;
+    const rate = parseInt(document.getElementById('mp-rate').value) || 0;
+    const total = taxable + (taxable * rate) / 100;
+    document.getElementById('mp-total').value = Math.round(total);
+}
+
+/* ── Invoice Creation & Preview ── */
+function previewInvoice() {
+    let sub = 0;
+    const lines = [];
+
+    document.querySelectorAll('#line-items .line-item-row').forEach(row => {
+        const select = row.querySelector('select');
+        const ins = row.querySelectorAll('input');
+        if (ins.length < 3) return;
+        const desc = select.value || 'TMT Steel';
+        const weight = parseFloat(ins[0].value) || 0;
+        const rate = parseFloat(ins[1].value) || 0;
+        const disc = parseFloat(ins[2].value) || 0;
+        const net = weight * rate * (1 - disc / 100);
+        sub += net;
+
+        lines.push({ desc, weight, rate: Math.round(rate), net });
+    });
+
+    const gstRate = parseInt(document.getElementById('gst-rate').value) || 0;
+    const isInter = document.getElementById('cust-state').value === 'inter';
+    const gst = (sub * gstRate) / 100;
+    const total = sub + gst;
+    
+    const cn = document.getElementById('cust-name').value || 'Customer Name';
+    const cg = document.getElementById('cust-gstin').value;
+    const ca = document.getElementById('cust-addr').value;
+    const invNo = document.getElementById('inv-no').value;
+    const invDate = document.getElementById('inv-date').value;
+    const dueDate = document.getElementById('due-date').value;
+    const hsn = document.getElementById('hsn').value;
+
+    const linesHTML = lines.map(l => 
+        `<div class="inv-row subtotal"><span>${l.desc} &nbsp;·&nbsp; ${l.weight} Tons × ₹${l.rate.toLocaleString('en-IN')}</span><span>${fmt(l.net)}</span></div>`
+    ).join('');
+
+    const gstHTML = isInter ? 
+        `<div class="inv-row gst-line"><span>IGST @ ${gstRate}%</span><span>${fmt(gst)}</span></div>` : 
+        `<div class="inv-row gst-line"><span>CGST @ ${gstRate / 2}%</span><span>${fmt(gst / 2)}</span></div>
+         <div class="inv-row gst-line"><span>SGST @ ${gstRate / 2}%</span><span>${fmt(gst / 2)}</span></div>`;
+
+    document.getElementById('preview-content').innerHTML = `
+        <div class="inv-preview-head">
+            <div>
+                <div class="inv-co">SteelFlow Solutions</div>
+                <div class="inv-addr">GSTIN: 33AABCS1234Z1Z5<br>102, Madurai bypass road, Trichy yard<br>Tamil Nadu, India</div>
+            </div>
+            <div style="text-align:right">
+                <div class="inv-badge">Tax invoice</div>
+                <div class="inv-addr" style="margin-top:6px">Invoice: ${invNo}<br>Date: ${invDate}<br>Due: ${dueDate || 'Net 15'}</div>
+            </div>
+        </div>
+        <div class="sep"></div>
+        <div style="margin:12px 0">
+            <div class="inv-label">Bill to</div>
+            <div style="font-weight:600;font-size:14px;margin-bottom:2px">${cn}</div>
+            ${cg ? `<div style="font-size:12px;color:var(--text2);font-family:DM Mono,monospace">GSTIN: ${cg}</div>` : `<div style="font-size:12px;color:var(--text2)">Unregistered consumer</div>`}
+            ${ca ? `<div style="font-size:12px;color:var(--text2);margin-top:2px;line-height:1.6">${ca.replace(/\n/g, '<br>')}</div>` : ''}
+        </div>
+        ${hsn ? `<div style="font-size:12px;color:var(--text3);margin-bottom:10px">HSN Code: ${hsn}</div>` : ''}
+        <div class="sep"></div>
+        ${linesHTML}
+        <div class="sep"></div>
+        <div class="inv-row subtotal"><span>Subtotal (taxable value)</span><span>${fmt(sub)}</span></div>
+        ${gstHTML}
+        <div class="inv-row total-line"><span>Total payable</span><span>${fmt(total)}</span></div>
+    `;
+
+    document.getElementById('preview-wrap').style.display = 'block';
+    document.getElementById('preview-wrap').scrollIntoView({ behavior: 'smooth' });
+}
+
+function createInvoice() {
+    const custName = document.getElementById('cust-name').value;
+    if (!custName) {
+        alert("Please specify a customer name.");
+        return;
+    }
+
+    let sub = 0;
+    let totalWeight = 0;
+    let primaryService = '';
+
+    document.querySelectorAll('#line-items .line-item-row').forEach(row => {
+        const select = row.querySelector('select');
+        const ins = row.querySelectorAll('input');
+        if (ins.length < 3) return;
+        const weight = parseFloat(ins[0].value) || 0;
+        const rate = parseFloat(ins[1].value) || 0;
+        const disc = parseFloat(ins[2].value) || 0;
+        sub += weight * rate * (1 - disc / 100);
+        totalWeight += weight;
+        if (!primaryService && select.value) {
+            primaryService = select.value.replace('Steel Bar', '').trim();
+        }
+    });
+
+    if (sub === 0) {
+        alert("Please add at least one line item with a rate.");
+        return;
+    }
+
+    const gstRate = parseInt(document.getElementById('gst-rate').value) || 0;
+    const gst = (sub * gstRate) / 100;
+    const total = sub + gst;
+    
+    const invNo = document.getElementById('inv-no').value;
+    const invDate = document.getElementById('inv-date').value;
+    const dueDate = document.getElementById('due-date').value || new Date(new Date().setDate(new Date().getDate() + 15)).toISOString().split('T')[0];
+    const hsn = document.getElementById('hsn').value || '7214';
+
+    // Create Invoice object
+    const newInv = {
+        id: invNo,
+        customer: custName,
+        service: primaryService + ' / ' + hsn,
+        taxable: Math.round(sub),
+        gst: Math.round(gst),
+        gstRate: gstRate,
+        total: Math.round(total),
+        date: invDate,
+        due: dueDate,
+        status: 'Pending',
+        weight: parseFloat(totalWeight.toFixed(2))
+    };
+
+    DB.invoices.unshift(newInv);
+
+    // Auto deduct inventory stock based on sales!
+    document.querySelectorAll('#line-items .line-item-row').forEach(row => {
+        const select = row.querySelector('select').value;
+        const weight = parseFloat(row.querySelectorAll('input')[0].value) || 0;
+        const stockItem = DB.inventory.find(i => i.name === select);
+        if (stockItem) {
+            stockItem.stock = parseFloat(Math.max(0, stockItem.stock - weight).toFixed(2));
+        }
+    });
+
+    // Update customer billed totals
+    let customerObj = DB.customers.find(c => c.name.toLowerCase() === custName.toLowerCase());
+    if (!customerObj) {
+        customerObj = {
+            name: custName,
+            gstin: document.getElementById('cust-gstin').value || 'Unregistered',
+            segment: 'Other',
+            phone: 'N/A',
+            address: document.getElementById('cust-addr').value || '',
+            placeOfSupply: document.getElementById('pos').value || ''
+        };
+        DB.customers.push(customerObj);
+    }
+    
+    DB.save();
+
+    document.getElementById('preview-wrap').style.display = 'none';
+    toast('Steel Tax Invoice saved & yard stock decremented ✓');
+
+    // Reset Invoice Creator Form
+    document.getElementById('cust-name').value = '';
+    document.getElementById('cust-gstin').value = '';
+    document.getElementById('cust-addr').value = '';
+    document.getElementById('pos').value = '';
+    document.getElementById('due-date').value = '';
+    document.getElementById('line-items').innerHTML = '';
+    
+    // Auto increment invoice number
+    const num = parseInt(invNo.replace('INV-', '')) || 3009;
+    document.getElementById('inv-no').value = 'INV-' + (num + 1);
+
+    addLine();
+    goPage('gst');
+    switchTab('gst', 'list', document.querySelectorAll('.tab-btn')[1]);
+}
+
+/* ── MODAL SUBMISSIONS ── */
+function saveNewCustomer() {
+    const name = document.getElementById('mc-name').value;
+    const gstin = document.getElementById('mc-gstin').value || 'Unregistered';
+    const segment = document.getElementById('mc-segment').value;
+    const phone = document.getElementById('mc-phone').value;
+    const address = document.getElementById('mc-addr').value;
+
+    DB.customers.push({
+        name, gstin, segment, phone, address, placeOfSupply: gstin.startsWith('33') ? 'Tamil Nadu' : ''
+    });
+
+    DB.save();
+    closeModal('customer');
+    toast(`Customer '${name}' added successfully!`);
+}
+
+function saveNewExpense() {
+    const cat = document.getElementById('me-cat').value;
+    const date = document.getElementById('me-date').value;
+    const desc = document.getElementById('me-desc').value;
+    const amount = parseFloat(document.getElementById('me-amount').value) || 0;
+    const itcEligible = document.getElementById('me-itc').value;
+    const paidby = document.getElementById('me-paidby').value;
+
+    const gst = itcEligible === 'Yes' ? Math.round((amount * 18) / 118) : 0;
+
+    DB.expenses.unshift({
+        date, cat, desc, amount, gst, itc: itcEligible, paidby
+    });
+
+    DB.save();
+    closeModal('expense');
+    toast(`Expense saved ✓`);
+}
+
+function saveNewInventory() {
+    const name = document.getElementById('mi-name').value;
+    const cat = document.getElementById('mi-cat').value;
+    const stock = parseFloat(document.getElementById('mi-stock').value) || 0;
+    const min = parseFloat(document.getElementById('mi-min').value) || 0;
+    const cost = parseFloat(document.getElementById('mi-cost').value) || 0;
+    const godown = document.getElementById('mi-godown').value;
+
+    DB.inventory.push({
+        name, cat, stock, min, cost, godown
+    });
+
+    DB.save();
+    closeModal('inventory');
+    toast(`Inventory TMT stock item added ✓`);
+}
+
+function saveNewPurchase() {
+    const supplier = document.getElementById('mp-supplier').value;
+    const items = document.getElementById('mp-items').value;
+    const taxable = parseFloat(document.getElementById('mp-taxable').value) || 0;
+    const rate = parseInt(document.getElementById('mp-rate').value) || 0;
+    const total = parseFloat(document.getElementById('mp-total').value) || 0;
+    const due = document.getElementById('mp-due').value;
+
+    let lastNum = 502;
+    if (DB.purchases.length > 0) {
+        lastNum = parseInt(DB.purchases[0].id.replace('PO-', '')) || 502;
+    }
+    const newId = 'PO-' + (lastNum + 1);
+
+    DB.purchases.unshift({
+        id: newId, supplier, items, taxable, gst: Math.round(total - taxable), gstRate: rate, total, due, status: 'Ordered'
+    });
+
+    DB.save();
+    closeModal('purchase');
+    toast(`Purchase Order ${newId} created!`);
+}
+
+function saveNewDelivery() {
+    const customer = document.getElementById('mdel-customer').value;
+    const vehicle = document.getElementById('mdel-vehicle').value.toUpperCase();
+    const driver = document.getElementById('mdel-driver').value;
+    const phone = document.getElementById('mdel-phone').value;
+    const items = document.getElementById('mdel-items').value;
+
+    let lastNum = 1008;
+    if (DB.deliveries.length > 0) {
+        lastNum = parseInt(DB.deliveries[0].id.replace('CH-', '')) || 1008;
+    }
+    const newId = 'CH-' + (lastNum + 1);
+
+    DB.deliveries.unshift({
+        id: newId, customer, vehicle, driver, phone, status: 'Dispatched', date: new Date().toISOString().split('T')[0], items
+    });
+
+    DB.save();
+    closeModal('delivery');
+    toast(`Challan ${newId} dispatched successfully on vehicle ${vehicle}!`);
+}
+
+/* ── CONNECTED OPERATIONS LOGIC ── */
+function markInvoicePaid(id) {
+    const inv = DB.invoices.find(i => i.id === id);
+    if (inv) {
+        inv.status = 'Paid';
+        DB.save();
+        toast(`${id} marked as paid ✓`);
+    }
+}
+
+function markPurchaseReceived(id) {
+    const po = DB.purchases.find(p => p.id === id);
+    if (po) {
+        po.status = 'Received';
+        
+        // Auto increment stock levels
+        const cleanItemName = po.items.split('×')[0].trim().toLowerCase();
+        const stockItem = DB.inventory.find(i => i.name.toLowerCase().includes(cleanItemName) || cleanItemName.includes(i.name.toLowerCase()));
+        
+        if (stockItem) {
+            let tons = 5.0;
+            const match = po.items.match(/×\s*([\d\.]+)\s*Tons/i);
+            if (match) tons = parseFloat(match[1]);
+            
+            stockItem.stock = parseFloat((stockItem.stock + tons).toFixed(2));
+            toast(`PO ${id} received! Stock of ${stockItem.name} incremented by ${tons} Tons.`);
+        } else {
+            toast(`PO ${id} received successfully!`);
+        }
+        
+        DB.save();
+    }
+}
+
+function markDeliveryChallanComplete(id) {
+    const del = DB.deliveries.find(d => d.id === id);
+    if (del) {
+        del.status = 'Delivered';
+        DB.save();
+        toast(`Challan ${id} marked as delivered successfully ✓`);
+    }
+}
+
+function triggerDispatch(invId) {
+    const inv = DB.invoices.find(i => i.id === invId);
+    if (!inv) return;
+    
+    document.getElementById('mdel-customer').value = inv.customer;
+    document.getElementById('mdel-items').value = `${inv.service.split(' / ')[0]} — ${inv.weight || '2.0'} Tons`;
+    openModal('delivery');
+}
+
+function filterInvoicesByStatus(status) {
+    const rows = document.getElementById('inv-list-body').querySelectorAll('tr');
+    rows.forEach(r => {
+        if (status === 'All') {
+            r.style.display = '';
+        } else {
+            const rowStatus = r.querySelector('.badge').textContent.trim();
+            r.style.display = rowStatus === status ? '' : 'none';
+        }
+    });
+}
+
+/* ── Dynamic Reminder Messaging ── */
+function triggerReminderModal(invId) {
+    const inv = DB.invoices.find(i => i.id === invId);
+    if (!inv) return;
+    
+    const customer = DB.customers.find(c => c.name === inv.customer);
+    const phone = customer ? customer.phone : 'N/A';
+    
+    const dueTime = new Date(inv.due).getTime();
+    const nowTime = new Date('2026-05-17').getTime();
+    const diffDays = Math.ceil((nowTime - dueTime) / (1000 * 60 * 60 * 24));
+    const overdueStr = diffDays > 0 ? `${diffDays} days overdue` : 'due today';
+    
+    const subject = `Pending Steel credit followup — Invoice ${inv.id}`;
+    const body = `Dear ${inv.customer},
+
+This is a reminder from SteelFlow Solutions regarding your pending balance of ${fmt(inv.total)} for Invoice ${inv.id} which is now ${overdueStr}.
+
+Please arrange for UPI or bank transfer of this outstanding balance to our SBI account A/C 12345678901 (IFSC: SBIN0001234) as soon as possible.
+
+Ignore this if already paid.
+
+Regards,
+SteelFlow Tamil Nadu
+billing@steelflow.in`;
+
+    document.getElementById('mrem-subject').textContent = subject;
+    document.getElementById('mrem-body').innerText = body;
+    
+    document.getElementById('btn-send-email').onclick = function() {
+        const mailto = `mailto:client@example.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        window.open(mailto, '_blank');
+        closeModal('reminder');
+        toast(`Email draft dispatched ✓`);
+    };
+    
+    document.getElementById('btn-send-wa').onclick = function() {
+        if (phone === 'N/A') {
+            alert("No phone registered.");
+            return;
+        }
+        const cleanPhone = phone.replace(/[^0-9]/g, '');
+        const waUrl = `https://wa.me/91${cleanPhone}?text=${encodeURIComponent(body)}`;
+        window.open(waUrl, '_blank');
+        closeModal('reminder');
+        toast(`WhatsApp message dispatched ✓`);
+    };
+    
+    openModal('reminder');
+}
+
+function sendAllOverdue() {
+    const overdueCount = DB.invoices.filter(i => i.status === 'Overdue').length;
+    if (overdueCount === 0) {
+        toast("No overdue invoices found.");
+        return;
+    }
+    toast(`Dispatched credit reminders to ${overdueCount} dealers via WhatsApp! ✓`);
+}
+
+/* ── UI DYNAMIC RENDER ENGINE ── */
+function renderAll() {
+    const mockToday = new Date('2026-05-17');
+    DB.invoices.forEach(inv => {
+        if (inv.status !== 'Paid') {
+            const dueDate = new Date(inv.due);
+            if (dueDate < mockToday) {
+                inv.status = 'Overdue';
+            } else {
+                inv.status = 'Pending';
+            }
+        }
+    });
+
+    const datalist = document.getElementById('customer-datalist');
+    datalist.innerHTML = DB.customers.map(c => `<option value="${c.name}">`).join('');
+
+    let grossRev = 0;
+    let totalOutstanding = 0;
+    let totalGSTCollected = 0;
+    let totalCGST = 0;
+    let totalSGST = 0;
+    let outstandingCount = 0;
+    let todayTons = 0;
+    let uniqueCusts = new Set();
+    const serviceRev = { '8mm TMT Bar': 0, '10mm TMT Bar': 0, '12mm TMT Bar': 0, '16mm TMT Bar': 0, '20mm TMT Bar': 0 };
+
+    DB.invoices.forEach(inv => {
+        uniqueCusts.add(inv.customer);
+        if (inv.status === 'Paid') {
+            grossRev += inv.total;
+            totalGSTCollected += inv.gst;
+            if (inv.gstRate > 0) {
+                totalCGST += inv.gst / 2;
+                totalSGST += inv.gst / 2;
+            }
+            if (inv.date === '2026-05-20') {
+                todayTons += inv.weight || 0;
+            }
+            const sName = inv.service.split(' / ')[0].trim();
+            if (serviceRev[sName] !== undefined) {
+                serviceRev[sName] += inv.total;
+            }
+        } else {
+            totalOutstanding += inv.total;
+            outstandingCount++;
+        }
+    });
+
+    document.getElementById('dash-tons').textContent = todayTons.toFixed(1) + ' Tons';
+    document.getElementById('dash-revenue').textContent = fmtShort(grossRev);
+    document.getElementById('dash-gst').textContent = fmtShort(totalGSTCollected);
+    document.getElementById('dash-outstanding').textContent = fmtShort(totalOutstanding);
+    document.getElementById('dash-outstanding-count').textContent = `${outstandingCount} credit invoices`;
+
+    let totalExpenses = 0;
+    let claimableITC = 0;
+    let salariesExpenses = 0;
+
+    DB.expenses.forEach(exp => {
+        totalExpenses += exp.amount;
+        if (exp.itc === 'Yes') {
+            claimableITC += exp.gst;
+        }
+        if (exp.cat === 'Yard Rent' || exp.cat === 'Salaries / Wages') {
+            salariesExpenses += exp.amount;
+        }
+    });
+
+    document.getElementById('dash-itc').textContent = fmtShort(claimableITC);
+    
+    // Live stock totals calculation
+    let stockValue = 0;
+    let stockTons = 0;
+    DB.inventory.forEach(i => {
+        stockValue += i.stock * i.cost;
+        stockTons += i.stock;
+    });
+
+    document.getElementById('dash-stock-val').textContent = fmtShort(stockValue);
+    document.getElementById('dash-stock-tons').textContent = stockTons.toFixed(1) + ' Tons left';
+
+    const profit = grossRev - totalExpenses;
+    const profitMargin = grossRev > 0 ? ((profit / grossRev) * 100).toFixed(1) : 0;
+
+    document.getElementById('dash-cgst').textContent = fmtShort(totalCGST);
+    document.getElementById('dash-sgst').textContent = fmtShort(totalSGST);
+    document.getElementById('dash-itc-available').textContent = fmtShort(claimableITC);
+    
+    const netPayable = Math.max(0, totalGSTCollected - claimableITC);
+    document.getElementById('dash-net-payable').textContent = fmtShort(netPayable);
+
+    // Sales by TMT size bars on dashboard
+    const maxVal = Math.max(...Object.values(serviceRev), 1);
+    document.getElementById('dash-rev-by-service-list').innerHTML = Object.entries(serviceRev)
+        .sort((a,b) => b[1] - a[1])
+        .map(([name, val]) => `
+            <div class="bar-row">
+                <span class="name">${name}</span>
+                <div class="bar-track"><div class="bar-fill" style="width:${(val / maxVal * 100)}%"></div></div>
+                <span class="bar-val">${fmtShort(val)}</span>
+            </div>
+        `).join('');
+
+    // Dashboard Alerts Compiler
+    const alerts = [];
+    const overdueInvs = DB.invoices.filter(i => i.status === 'Overdue');
+    if (overdueInvs.length > 0) {
+        alerts.push(`<div class="alert-item alert-red">⚠ Credit Warning — ${overdueInvs.length} invoices overdue: ${overdueInvs.slice(0,2).map(i=>i.customer).join(', ')} owe ₹${totalOutstanding.toLocaleString('en-IN')}</div>`);
+    }
+
+    alerts.push(`<div class="alert-item alert-amber">◷ GSTR-1 compilation pending (Due in 8 days) — reconcile outward TMT steel supply registers</div>`);
+
+    const lowStock = DB.inventory.filter(i => i.stock < i.min);
+    if (lowStock.length > 0) {
+        alerts.push(`<div class="alert-item alert-amber">⚠ Godown Stock Alert — ${lowStock.length} sizes below safety threshold: ${lowStock.map(i=>i.name.split(' ')[0]).join(', ')}</div>`);
+    }
+
+    const pendingPOs = DB.purchases.filter(p => p.status === 'Ordered');
+    if (pendingPOs.length > 0) {
+        alerts.push(`<div class="alert-item alert-blue">ℹ Incoming Stock — PO-${pendingPOs[0].id.replace('PO-','')} dispatched by ${pendingPOs[0].supplier} (${pendingPOs[0].items})</div>`);
+    }
+
+    document.getElementById('dash-alerts-list').innerHTML = alerts.join('');
+
+    // Update Header and Sidebar Badges
+    document.getElementById('hdr-reminder-count').textContent = overdueInvs.length;
+    document.getElementById('sidebar-reminder-count').textContent = overdueInvs.length;
+    document.getElementById('sidebar-reminder-count').style.display = overdueInvs.length > 0 ? 'block' : 'none';
+
+    // 5. Render Invoice List Table
+    document.getElementById('inv-list-body').innerHTML = DB.invoices.map(i => `
+        <tr>
+            <td class="mono">${i.id}</td>
+            <td><strong>${i.customer}</strong></td>
+            <td>${i.service}</td>
+            <td>${i.weight || '—'} T</td>
+            <td>${fmt(i.taxable)}</td>
+            <td>${fmt(i.gst)} (${i.gstRate}%)</td>
+            <td><strong>${fmt(i.total)}</strong></td>
+            <td>${new Date(i.due).toLocaleDateString('en-IN', {day:'numeric', month:'short'})}</td>
+            <td><span class="badge ${i.status === 'Paid' ? 'green' : i.status === 'Pending' ? 'amber' : 'red'}">${i.status}</span></td>
+            <td style="text-align:right;white-space:nowrap">
+                ${i.status !== 'Paid' ? `<button class="btn sm primary" onclick="markInvoicePaid('${i.id}')" style="margin-right:4px">Paid</button>` : ''}
+                <button class="btn sm info" onclick="triggerDispatch('${i.id}')">Dispatch</button>
+            </td>
+        </tr>
+    `).join('');
+
+    // 6. GSTR Table Aggregator (HSN 7214)
+    const hsnGroups = {};
+    DB.invoices.filter(inv => inv.status === 'Paid').forEach(inv => {
+        const hsnCode = inv.service.split(' / ')[1] || '7214';
+        const hsnName = 'TMT Steel Reinforcement Bars';
+        
+        if (!hsnGroups[hsnCode]) {
+            hsnGroups[hsnCode] = { code: hsnCode, desc: hsnName, count: 0, taxable: 0, cgst: 0, sgst: 0, igst: 0, totalTax: 0 };
+        }
+        
+        hsnGroups[hsnCode].count++;
+        hsnGroups[hsnCode].taxable += inv.taxable;
+        hsnGroups[hsnCode].cgst += inv.gst / 2;
+        hsnGroups[hsnCode].sgst += inv.gst / 2;
+        hsnGroups[hsnCode].totalTax += inv.gst;
+    });
+
+    let totalGstrTaxable = 0, totalGstrCgst = 0, totalGstrSgst = 0, totalGstrTax = 0;
+    document.getElementById('gstr1-body').innerHTML = Object.values(hsnGroups).map(g => {
+        totalGstrTaxable += g.taxable;
+        totalGstrCgst += g.cgst;
+        totalGstrSgst += g.sgst;
+        totalGstrTax += g.totalTax;
+        
+        return `
+            <tr>
+                <td class="mono">${g.code}</td>
+                <td>${g.desc}</td>
+                <td>${g.count}</td>
+                <td>${fmt(g.taxable)}</td>
+                <td>18%</td>
+                <td>${fmt(g.cgst)}</td>
+                <td>${fmt(g.sgst)}</td>
+                <td>—</td>
+                <td><strong>${fmt(g.totalTax)}</strong></td>
+            </tr>
+        `;
+    }).join('') + `
+        <tr class="gstr-total">
+            <td colspan="3"><strong>Total</strong></td>
+            <td><strong>${fmt(totalGstrTaxable)}</strong></td>
+            <td>—</td>
+            <td><strong>${fmt(totalGstrCgst)}</strong></td>
+            <td><strong>${fmt(totalGstrSgst)}</strong></td>
+            <td>—</td>
+            <td><strong>${fmt(totalGstrTax)}</strong></td>
+        </tr>
+    `;
+
+    document.getElementById('gstr-itc').textContent = fmt(claimableITC);
+    document.getElementById('gstr-net-payable').textContent = fmt(netPayable);
+
+    // 7. Render Reminders Queue List
+    const todayInvoices = DB.invoices.filter(i => i.status === 'Pending' && new Date(i.due).toDateString() === mockToday.toDateString());
+    const upcomingInvs = DB.invoices.filter(i => i.status === 'Pending' && new Date(i.due) > mockToday);
+
+    document.getElementById('rem-metric-overdue').textContent = overdueInvs.length;
+    document.getElementById('rem-metric-today').textContent = todayInvoices.length;
+    document.getElementById('rem-metric-upcoming').textContent = upcomingInvs.length;
+
+    let remCardsHTML = '';
+    overdueInvs.forEach(i => {
+        const diff = Math.ceil((mockToday - new Date(i.due)) / (1000 * 60 * 60 * 24));
+        remCardsHTML += `
+            <div class="rem-card overdue">
+                <div class="rem-icon red">⚠</div>
+                <div class="rem-info">
+                    <div class="cname">${i.customer} — ${i.id}</div>
+                    <div class="cdetail">Due Date: ${i.due} · <strong>${diff} days overdue</strong></div>
+                    <div class="camount red">${fmt(i.total)} pending</div>
+                </div>
+                <div class="rem-actions">
+                    <button class="btn danger sm" onclick="triggerReminderModal('${i.id}')">Send WhatsApp</button>
+                    <button class="btn sm" onclick="markInvoicePaid('${i.id}')">Mark Paid</button>
+                </div>
+            </div>
+        `;
+    });
+
+    todayInvoices.forEach(i => {
+        remCardsHTML += `
+            <div class="rem-card due-today">
+                <div class="rem-icon amber">◷</div>
+                <div class="rem-info">
+                    <div class="cname">${i.customer} — ${i.id}</div>
+                    <div class="cdetail">Due Date: Today · B2B collection warning pending</div>
+                    <div class="camount amber">${fmt(i.total)} outstanding</div>
+                </div>
+                <div class="rem-actions">
+                    <button class="btn sm" style="background:var(--amber-bg);color:var(--amber-text);border-color:#f0c870" onclick="triggerReminderModal('${i.id}')">Send WhatsApp</button>
+                </div>
+            </div>
+        `;
+    });
+
+    upcomingInvs.forEach(i => {
+        remCardsHTML += `
+            <div class="rem-card upcoming">
+                <div class="rem-icon blue">◷</div>
+                <div class="rem-info">
+                    <div class="cname">${i.customer} — ${i.id}</div>
+                    <div class="cdetail">Due Date: ${i.due} · Automated followup scheduled</div>
+                    <div class="camount blue">${fmt(i.total)}</div>
+                </div>
+                <div class="rem-actions">
+                    <button class="btn sm" onclick="toast('Schedule adjusted ✓')">Reschedule</button>
+                </div>
+            </div>
+        `;
+    });
+
+    document.getElementById('reminders-list-container').innerHTML = remCardsHTML || `<div style="text-align:center;padding:30px;color:var(--text3)">No credit accounts pending manual reminders!</div>`;
+    document.getElementById('rem-send-all-btn-wrap').style.display = overdueInvs.length > 0 ? 'block' : 'none';
+
+    document.getElementById('reminders-history-body').innerHTML = `
+        <tr><td>14 May</td><td>Vasanth Builders</td><td class="mono">INV-3008</td><td>Friendly heads-up</td><td>WhatsApp</td><td><span class="badge green">Delivered</span></td></tr>
+        <tr><td>12 May</td><td>Kovai Infrastructure</td><td class="mono">INV-3004</td><td>2nd overdue notice</td><td>WhatsApp</td><td><span class="badge green">Read</span></td></tr>
+    `;
+
+    // 8. Render Expenses Tab
+    document.getElementById('exp-metric-total').textContent = fmt(totalExpenses);
+    document.getElementById('exp-metric-itc').textContent = fmt(claimableITC);
+    document.getElementById('exp-metric-net').textContent = fmt(totalExpenses - claimableITC);
+    document.getElementById('exp-metric-salaries').textContent = fmt(salariesExpenses);
+    
+    const salaryPct = totalExpenses > 0 ? ((salariesExpenses / totalExpenses) * 100).toFixed(0) : 0;
+    document.getElementById('exp-metric-salaries-pct').textContent = `${salaryPct}% of total`;
+
+    document.getElementById('exp-body').innerHTML = DB.expenses.map(e => `
+        <tr>
+            <td>${e.date}</td>
+            <td><span class="badge ${e.cat === 'Yard Rent' ? 'gray' : e.cat === 'Transport / Diesel' ? 'amber' : e.cat === 'Yard Electricity' ? 'blue' : 'green'}">${e.cat}</span></td>
+            <td>${e.desc}</td>
+            <td>${fmt(e.amount)}</td>
+            <td>${e.gst > 0 ? `${fmt(e.gst)} (18%)` : '—'}</td>
+            <td><span class="badge ${e.itc === 'Yes' ? 'green' : 'gray'}">${e.itc}</span></td>
+            <td>${e.paidby}</td>
+            <td style="text-align:right">
+                <button class="rm-btn" onclick="deleteExpense('${e.date}','${e.desc}')">✕</button>
+            </td>
+        </tr>
+    `).join('');
+
+    // 9. Render Customers Tab
+    const custBilled = {};
+    const custOutstanding = {};
+    DB.invoices.forEach(i => {
+        if (!custBilled[i.customer]) { custBilled[i.customer] = 0; custOutstanding[i.customer] = 0; }
+        if (i.status === 'Paid') {
+            custBilled[i.customer] += i.total;
+        } else {
+            custOutstanding[i.customer] += i.total;
+        }
+    });
+
+    document.getElementById('cust-body').innerHTML = DB.customers.map(c => {
+        const billed = custBilled[c.name] || 0;
+        const out = custOutstanding[c.name] || 0;
+        const statusClass = out > 0 ? (overdueInvs.some(i => i.customer === c.name) ? 'red' : 'amber') : 'green';
+        const statusText = out > 0 ? (overdueInvs.some(i => i.customer === c.name) ? 'Overdue' : 'Pending') : 'Clear';
+        
+        return `
+            <tr>
+                <td><strong>${c.name}</strong></td>
+                <td class="mono">${c.gstin}</td>
+                <td>${c.segment}</td>
+                <td>${c.phone}</td>
+                <td>${fmt(billed)}</td>
+                <td>${fmt(out)}</td>
+                <td><span class="badge ${statusClass}">${statusText}</span></td>
+            </tr>
+        `;
+    }).join('');
+
+    // 10. Render Inventory Tab
+    document.getElementById('stock-body').innerHTML = DB.inventory.map((item, idx) => {
+        const totalVal = item.stock * item.cost;
+        const isLow = item.stock < item.min;
+        return `
+            <tr>
+                <td><strong>${item.name}</strong></td>
+                <td>${item.cat}</td>
+                <td>${item.stock} T</td>
+                <td>${item.min} T</td>
+                <td>${fmt(item.cost)}/T</td>
+                <td><strong>${fmt(totalVal)}</strong></td>
+                <td><span class="badge blue">${item.godown || 'Main Yard'}</span></td>
+                <td><span class="badge ${isLow ? 'red' : 'green'}">${isLow ? 'Low stock' : 'OK'}</span></td>
+                <td style="text-align:right">
+                    <button class="btn sm" onclick="adjustStock(${idx}, 1.0)">+1T</button>
+                    <button class="btn sm" onclick="adjustStock(${idx}, -1.0)" ${item.stock <= 0 ? 'disabled' : ''}>-1T</button>
+                </td>
+            </tr>
+        `;
+    }).join('');
+
+    // 11. Render Purchases (POs) Tab
+    document.getElementById('po-body').innerHTML = DB.purchases.map(po => `
+        <tr>
+            <td class="mono">${po.id}</td>
+            <td><strong>${po.supplier}</strong></td>
+            <td>${po.items}</td>
+            <td>${fmt(po.taxable)}</td>
+            <td>${fmt(po.gst)} (${po.gstRate}%)</td>
+            <td><strong>${fmt(po.total)}</strong></td>
+            <td>${po.due}</td>
+            <td><span class="badge ${po.status === 'Received' ? 'green' : po.status === 'Ordered' ? 'blue' : 'amber'}">${po.status}</span></td>
+            <td style="text-align:right">
+                ${po.status === 'Ordered' ? `<button class="btn sm primary" onclick="markPurchaseReceived('${po.id}')">Receive Stock</button>` : `<button class="btn sm" disabled style="opacity:0.5">Closed</button>`}
+            </td>
+        </tr>
+    `).join('');
+
+    // 12. Render Delivery Challans (Module 7)
+    document.getElementById('delivery-body').innerHTML = DB.deliveries.map(del => `
+        <tr>
+            <td class="mono">${del.id}</td>
+            <td><strong>${del.customer}</strong></td>
+            <td>${del.items}</td>
+            <td class="mono">${del.vehicle}</td>
+            <td>${del.driver}</td>
+            <td>${del.phone}</td>
+            <td>${del.date}</td>
+            <td><span class="badge ${del.status === 'Delivered' ? 'green' : 'amber'}">${del.status}</span></td>
+            <td style="text-align:right">
+                ${del.status !== 'Delivered' ? `<button class="btn sm primary" onclick="markDeliveryChallanComplete('${del.id}')">Delivered</button>` : `<button class="btn sm" disabled style="opacity:0.5">Closed</button>`}
+            </td>
+        </tr>
+    `).join('');
+
+    // 13. Render Reports page details
+    document.getElementById('rep-gross-revenue').textContent = fmtShort(grossRev);
+    document.getElementById('rep-total-expenses').textContent = fmtShort(totalExpenses);
+    document.getElementById('rep-net-profit').textContent = fmtShort(profit);
+    
+    const collectionRate = grossRev > 0 ? ((grossRev / (grossRev + totalOutstanding)) * 100).toFixed(0) : 0;
+    document.getElementById('rep-collection-rate').textContent = `${collectionRate}%`;
+    document.getElementById('rep-outstanding-count').textContent = `${outstandingCount} outstanding`;
+    
+    document.getElementById('rep-gst-collected').textContent = fmtShort(totalGSTCollected);
+    document.getElementById('rep-gst-payable').textContent = fmtShort(netPayable);
+
+    // Compliance scorecard metrics
+    const filingReadiness = totalOutstanding === 0 ? 100 : Math.round((grossRev / (grossRev + totalOutstanding)) * 100);
+    document.getElementById('rep-score-filing').textContent = `${filingReadiness}%`;
+    document.getElementById('rep-score-filing-bar').style.width = `${filingReadiness}%`;
+
+    const itcUtil = totalGSTCollected > 0 ? Math.round((claimableITC / totalGSTCollected) * 100) : 0;
+    document.getElementById('rep-score-itc').textContent = `${itcUtil}%`;
+    document.getElementById('rep-score-itc-bar').style.width = `${itcUtil}%`;
+    document.getElementById('rep-score-itc-detail').textContent = `${fmtShort(claimableITC)} of ${fmtShort(totalGSTCollected)} offset`;
+
+    const registeredCusts = DB.customers.filter(c => c.gstin && c.gstin !== 'Unregistered').length;
+    const totalCusts = DB.customers.length;
+    const gstinCoverage = totalCusts > 0 ? Math.round((registeredCusts / totalCusts) * 100) : 0;
+    document.getElementById('rep-score-coverage').textContent = `${gstinCoverage}%`;
+    document.getElementById('rep-score-coverage-bar').style.width = `${gstinCoverage}%`;
+    document.getElementById('rep-score-coverage-detail').textContent = `${registeredCusts} of ${totalCusts} B2B registered`;
+
+    // Render reports insights
+    let insightsHTML = '';
+    const customerTotals = {};
+    DB.invoices.filter(i => i.status === 'Paid').forEach(i => {
+        customerTotals[i.customer] = (customerTotals[i.customer] || 0) + i.total;
+    });
+    const sortedCustomers = Object.entries(customerTotals).sort((a,b) => b[1] - a[1]);
+    
+    if (sortedCustomers.length > 0 && grossRev > 0) {
+        const topBilled = sortedCustomers[0][1];
+        const pct = ((topBilled / grossRev) * 100).toFixed(0);
+        if (pct >= 30) {
+            insightsHTML += `
+                <div class="insight-item">
+                    <div class="insight-icon red">⚠</div>
+                    <div class="insight-body">
+                        <div class="i-title">Dealer concentration risk — ${sortedCustomers[0][0]} accounts for ${pct}% of billing</div>
+                        <div class="i-desc">High dependence on a single retail steel outlet exposes cash flow. Diversify B2B partnerships across Madurai and Salem construction developers.</div>
+                        <div class="i-action">→ Action: Onboard 2 new corporate infrastructure builders</div>
+                    </div>
+                </div>
+            `;
+        }
+    }
+
+    if (totalOutstanding > 0 && (grossRev + totalOutstanding) > 0) {
+        const outstandingPct = ((totalOutstanding / (grossRev + totalOutstanding)) * 100).toFixed(1);
+        if (outstandingPct > 15) {
+            insightsHTML += `
+                <div class="insight-item">
+                    <div class="insight-icon amber">◷</div>
+                    <div class="insight-body">
+                        <div class="i-title">Steel credit limits outstanding: ${outstandingPct}% of monthly turnover</div>
+                        <div class="i-desc">Excessive credit sales locks liquid cash flow. Enforce Net-15 restrictions for non-B2B unregistered sub-contractors and apply a 2% advance payment benefit.</div>
+                        <div class="i-action">→ Action: Trigger credit limit locks for overdue dealers</div>
+                    </div>
+                </div>
+            `;
+        }
+    }
+
+    insightsHTML += `
+        <div class="insight-item">
+            <div class="insight-icon green">◈</div>
+            <div class="insight-body">
+                <div class="i-title">Procurement GST reconciliation advantage</div>
+                <div class="i-desc">Ensure direct wholesale purchase matching with SAIL and JSW uploads via GSTR-2B. This secures a massive 18% ITC credit offset for the upcoming tax window.</div>
+                <div class="i-action">→ Action: Reconcile PO ledger files with GSTR-2B logs</div>
+            </div>
+        </div>
+    `;
+    
+    document.getElementById('reports-insights-list').innerHTML = insightsHTML;
+
+    // Render priorities action list
+    let prioritiesHTML = '';
+    let pNum = 1;
+    
+    if (overdueInvs.length > 0) {
+        prioritiesHTML += `
+            <div class="priority-row">
+                <div class="pnum">${pNum++}</div>
+                <div class="ptxt">Send credit collection reminders to ${overdueInvs.length} dealers owing ₹${totalOutstanding.toLocaleString('en-IN')} outstanding</div>
+                <span class="badge red">Urgent</span>
+            </div>
+        `;
+    }
+
+    prioritiesHTML += `
+        <div class="priority-row">
+            <div class="pnum">${pNum++}</div>
+            <div class="ptxt">Verify HSN 7214 outward registers before GSTR-1 submission deadline (8 days)</div>
+            <span class="badge red">GST Deadline</span>
+        </div>
+    `;
+
+    if (lowStock.length > 0) {
+        prioritiesHTML += `
+            <div class="priority-row">
+                <div class="pnum">${pNum++}</div>
+                <div class="ptxt">Reorder critical TMT bar sizes: ${lowStock.map(i=>i.name.split(' ')[0]).join(', ')}</div>
+                <span class="badge amber">Low Stock</span>
+            </div>
+        `;
+    }
+
+    document.getElementById('reports-priorities-list').innerHTML = prioritiesHTML;
+}
+
+function adjustStock(idx, amount) {
+    if (DB.inventory[idx]) {
+        DB.inventory[idx].stock = parseFloat(Math.max(0, DB.inventory[idx].stock + amount).toFixed(2));
+        DB.save();
+        toast(`${DB.inventory[idx].name} yard stock adjusted ✓`);
+    }
+}
+
+function deleteExpense(date, desc) {
+    const idx = DB.expenses.findIndex(e => e.date === date && e.desc === desc);
+    if (idx !== -1) {
+        DB.expenses.splice(idx, 1);
+        DB.save();
+        toast("Expense deleted");
+    }
+}
+
+/* ── Chart.js Setup ── */
+let chartsInited = false;
+let revChartInstance = null;
+let custChartInstance = null;
+
+function initCharts() {
+    if (chartsInited) return;
+    chartsInited = true;
+
+    const serviceRev = { '8mm TMT Bar': 0, '10mm TMT Bar': 0, '12mm TMT Bar': 0, '16mm TMT Bar': 0, '20mm TMT Bar': 0 };
+    DB.invoices.filter(i => i.status === 'Paid').forEach(inv => {
+        const sName = inv.service.split(' / ')[0].trim();
+        if (serviceRev[sName] !== undefined) {
+            serviceRev[sName] += inv.total;
+        }
+    });
+
+    const isDark = document.documentElement.classList.contains('dark-theme');
+    const labelColor = isDark ? '#a8a7a2' : '#6b6a66';
+    const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)';
+    const chartBgColors = ['#c93535', '#1a5faa', '#b87318', '#888780', '#1a9e6e'];
+
+    if (revChartInstance) revChartInstance.destroy();
+    
+    revChartInstance = new Chart(document.getElementById('revChart'), {
+        type: 'doughnut',
+        data: {
+            labels: Object.keys(serviceRev),
+            datasets: [{
+                data: Object.values(serviceRev),
+                backgroundColor: chartBgColors,
+                borderWidth: 2,
+                borderColor: isDark ? '#181715' : '#ffffff',
+                hoverOffset: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '60%',
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: c => ' ' + c.label + ': ₹' + c.raw.toLocaleString('en-IN')
+                    }
+                }
+            }
+        }
+    });
+
+    // Populate Dynamic Legend
+    document.getElementById('rep-revChart-legend').innerHTML = Object.entries(serviceRev).map(([name, val], idx) => `
+        <span style="display:flex;align-items:center;gap:4px">
+            <span style="width:10px;height:10px;border-radius:2px;background:${chartBgColors[idx]}"></span>
+            ${name.split(' ')[0]} ${fmtShort(val)}
+        </span>
+    `).join('');
+
+    const custRev = {};
+    DB.invoices.filter(i => i.status === 'Paid').forEach(inv => {
+        custRev[inv.customer] = (custRev[inv.customer] || 0) + inv.total;
+    });
+
+    const sortedCusts = Object.entries(custRev).sort((a,b) => b[1] - a[1]);
+    const barLabels = sortedCusts.map(c => c[0].split(' ')[0]);
+    const barValues = sortedCusts.map(c => c[1]);
+
+    if (custChartInstance) custChartInstance.destroy();
+
+    custChartInstance = new Chart(document.getElementById('custChart'), {
+        type: 'bar',
+        data: {
+            labels: barLabels.length > 0 ? barLabels : ['No Data'],
+            datasets: [{
+                data: barValues.length > 0 ? barValues : [0],
+                backgroundColor: chartBgColors,
+                borderRadius: 4,
+                borderSkipped: false
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            indexAxis: 'y',
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: c => ' ₹' + c.raw.toLocaleString('en-IN')
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    grid: { color: gridColor },
+                    ticks: {
+                        color: labelColor,
+                        callback: v => '₹' + Math.round(v / 1000) + 'K'
+                    },
+                    border: { display: false }
+                },
+                y: {
+                    grid: { display: false },
+                    ticks: { color: labelColor },
+                    border: { display: false }
+                }
+            }
+        }
+    });
+}
+
+/* ── APP SYSTEM INITIALISATION ── */
+DB.load();
+
+// Load theme settings
+if (DB.settings.theme === 'dark') {
+    document.documentElement.classList.add('dark-theme');
+    updateThemeUI(true);
+} else {
+    document.documentElement.classList.remove('dark-theme');
+    updateThemeUI(false);
+}
+
+// Initialise default dates
+document.getElementById('inv-date').value = new Date().toISOString().split('T')[0];
+
+// Add first blank line item
+addLine();
+
+// Render initial views
+renderAll();
+</script>
+</body>
+</html>
